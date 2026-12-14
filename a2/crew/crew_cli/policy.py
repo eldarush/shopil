@@ -4,6 +4,7 @@ import re
 from decimal import Decimal
 
 from .checks import scoped
+from .evidence import utc
 from .models import DecisionPlan, Recommendation
 
 ACTIONS = {
@@ -49,6 +50,12 @@ def choices(data, records):
     }
 
 
+def bounds(row):
+    start = utc(row["window_start"]).isoformat().replace("+00:00", "Z")
+    end = utc(row["window_end"]).isoformat().replace("+00:00", "Z")
+    return f"מ־{start} (כולל) עד {end} (לא כולל)"
+
+
 def explain_gap(rows, refs):
     report = next((r for r in rows if r["family"] == "reconciliation"), None)
     if not report:
@@ -60,7 +67,12 @@ def explain_gap(rows, refs):
         and r.get("event_id")
         and r["evidence_id"] in report["source_ids"]
     ]
-    if not late or not any(
+    if report["delta_cents"] == 0:
+        if report["minute_cents"] != report["five_minute_cents"]:
+            raise ValueError("inconsistent zero delta")
+        refs.append(report["evidence_id"])
+        return f" בכלל החנות {bounds(report)} דוח SQL מראה סכומים זהים של {report['minute_cents']} אגורות בכל קנה מידה. אין לחבר ביניהם."
+    if not any(r["kind"] == "order" for r in late) or not any(
         r["family"] == "source_evidence"
         and not r.get("event_id")
         and r["evidence_id"] in report["source_ids"]
@@ -89,7 +101,7 @@ def explain_gap(rows, refs):
         for r in late
     )
     return (
-        f" בכלל החנות, בדקות הסגורות {report['minute_cents']} אגורות, בחמש דקות {report['five_minute_cents']} אגורות. "
+        f" בכלל החנות {bounds(report)}, בדקות הסגורות {report['minute_cents']} אגורות, בחמש דקות {report['five_minute_cents']} אגורות. "
         f"לפי דוח SQL ההפרש הוא {report['delta_cents']} אגורות. אחרי סגירת הדקה בשלב B ולפני סגירת חמש הדקות התקבלו {details}. "
         "רק הזמנה תורמת להפרש הכספי. אין לחבר חלונות חופפים."
     )
@@ -105,15 +117,20 @@ def render(data, records, product, priority, action):
     if action not in (("review", "service") if high else ("watch", "wait")):
         raise ValueError("action does not match priority")
     own = [r for r in rows if r.get("product_id") == product]
-    minutes = [r for r in own if r["family"] == "metrics_1m"]
+    minutes = sorted(
+        (r for r in own if r["family"] == "metrics_1m"),
+        key=lambda r: utc(r["window_start"]),
+    )
     alerts = [
         r for r in own if r["family"] == "alerts_1m" and r["negative_review_count"] >= 3
     ]
     refs = []
     parts = []
     if alerts:
-        alert = alerts[0]
-        minutes = [r for r in minutes if r["window_start"] == alert["window_start"]]
+        alert = min(alerts, key=lambda r: utc(r["window_start"]))
+        minutes = [
+            r for r in minutes if utc(r["window_start"]) == utc(alert["window_start"])
+        ]
         if not minutes or any(
             alert[k] != minutes[0][k]
             for k in ("review_count", "negative_review_count", "order_amount_cents")
@@ -131,12 +148,10 @@ def render(data, records, product, priority, action):
         m = minutes[0]
         refs.append(m["evidence_id"])
         if review_question:
-            parts.append(
-                f"ביקורות בדקה {m['window_start'][11:16]}–{m['window_end'][11:16]} UTC."
-            )
+            parts.append(f"ביקורות בדקה {bounds(m)}.")
         else:
             parts.append(
-                f"בדקה {m['window_start'][11:16]}–{m['window_end'][11:16]} UTC נרשמו {m['order_amount_cents']} אגורות (₪{ils(m['order_amount_cents'])})."
+                f"בדקה {bounds(m)} נרשמו {m['order_amount_cents']} אגורות (₪{ils(m['order_amount_cents'])})."
             )
         if m["review_count"]:
             parts.append(
@@ -150,7 +165,8 @@ def render(data, records, product, priority, action):
         ranks = [
             r
             for r in rows
-            if r["family"] == "top2_1m" and r["window_start"] == m["window_start"]
+            if r["family"] == "top2_1m"
+            and utc(r["window_start"]) == utc(m["window_start"])
         ]
         rank = next((r for r in ranks if r["product_id"] == product), None)
         if rank and not review_question:
@@ -180,7 +196,7 @@ def render(data, records, product, priority, action):
             refs.append(r["evidence_id"])
             amount = "" if review_question else f"{r['order_amount_cents']} אגורות, "
             parts.append(
-                f"בחמש דקות {r['window_start'][11:16]}–{r['window_end'][11:16]} בנפרד נצפו {amount}{r['negative_review_count']} ביקורות שליליות מתוך {r['review_count']}."
+                f"בחמש דקות {bounds(r)} בנפרד נצפו {amount}{r['negative_review_count']} ביקורות שליליות מתוך {r['review_count']}."
             )
         if r["family"] == "products" and minutes and not review_question:
             refs.append(r["evidence_id"])
