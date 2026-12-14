@@ -1,7 +1,7 @@
 import pytest
 
-from crew_cli.evidence import facts
-from crew_cli.policy import choices, plan_for, verify_plan
+from shopil_crew.evidence import facts
+from shopil_crew.policy import choices, plan_for, verify_plan
 
 
 def records(d):
@@ -60,7 +60,9 @@ def test_equal_sql_totals_without_late_event():
     import json
     from pathlib import Path
 
-    data = json.loads(Path(__file__).with_name("synthetic-2.json").read_bytes())
+    data = json.loads(
+        (Path(__file__).parent / "fixtures" / "synthetic-2.json").read_bytes()
+    )
     data["reconciliation"].update(five_minute_cents=1625, delta_cents=0)
     data["reconciliation"]["source_ids"].remove("late")
     data["source_evidence"] = data["source_evidence"][:1]

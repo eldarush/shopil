@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-from crew_cli.controller import answer
-from crew_cli.evidence import Snapshot
-from crew_cli.runtime import run_attempt
+from shopil_crew.controller import answer
+from shopil_crew.evidence import Snapshot
+from shopil_crew.runtime import run_attempt
 
 
 def run(snapshot, root):
@@ -24,7 +24,7 @@ def run(snapshot, root):
 
         folder = root / "agents" / snapshot.data["snapshot_id"]
         before = set(folder.glob("*.json"))
-        with patch("crew_cli.runtime.generate", fake):
+        with patch("shopil_crew.runtime.generate", fake):
             answer(snapshot, root, runner=lambda *a: run_attempt(*a))
         (path,) = set(folder.glob("*.json")) - before
         log = json.loads(path.read_bytes())

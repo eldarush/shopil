@@ -1,8 +1,15 @@
 # ShopIL
 
-A Hebrew business assistant for Assignment 1 in AI Systems Engineering. Batch ingestion builds historical ShopIL metrics in DuckDB; a continuous producer and consumer persist event-time windows in SQLite. Each question captures fresh evidence once, and an Actor/Critic loop uses that unchanged snapshot for at most three attempts. Only approved answers enter conversation history; every attempt is audited separately.
+ShopIL is a Hebrew business assistant for two AI Systems Engineering assignments. Both use the same DuckDB product mart, a frozen set of evidence for each question and a limit of three attempts. Only approved answers enter the conversation.
 
-## Run the assignment from the bundled inputs
+| Workflow | How to start | Evidence |
+|---|---|---|
+| Assignment 1 · batch, live streaming and chat | Run the [bundled demo](#run-assignment-1-from-the-bundled-inputs) below. | [Batch and streaming contract](docs/data-contract.md) |
+| Assignment 2 · Kafka, Flink SQL and sequential CrewAI | Run the [Crew tests and model check](crew/README.md). Live questions also require the Flink job and the evidence consumer. | [Shared interface](docs/flink-evidence.md) and [release audit](docs/crew-audit.md) |
+
+Assignment 2 extends the existing project. Its Crew uses a separate Python 3.13.12 lock like [streaming](streaming/README.md). From the repository root, run `uv run --directory crew --locked python -m pytest -q` for the offline suite. The [integration audit](integration/audit_run.py) checks a completed run under `Output/<run_id>`. A passing test suite alone does not establish a successful live run.
+
+## Run Assignment 1 from the bundled inputs
 
 Install Git, uv, Python 3.14.10 and 3.13.12, and Ollama. Start Ollama, then install the model used for the assignment:
 

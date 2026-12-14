@@ -6,9 +6,9 @@ from threading import Event
 
 import pytest
 
-import ui_adapter as ui
-from crew_cli.evidence import facts
-from crew_cli.policy import plan_for
+import shopil_crew.ui_adapter as ui
+from shopil_crew.evidence import facts
+from shopil_crew.policy import plan_for
 
 
 @pytest.fixture
@@ -20,7 +20,11 @@ def commands(data, tmp_path, monkeypatch):
     state = {"status": "approved", "captures": 0}
 
     def fake(args, timeout):
+        repo = Path(__file__).resolve().parents[2]
+        assert ui.ROOT == repo
         if "capture" in args:
+            assert args[2:4] == ["--project", str(repo / "data_access")]
+            assert args[7] == "data_access.evidence_cli"
             state["captures"] += 1
             request = json.loads(Path(args[-1]).read_bytes())
             sid = request["request_id"]
@@ -31,6 +35,8 @@ def commands(data, tmp_path, monkeypatch):
                 json.dumps({**data, **request, "snapshot_id": sid}), encoding="utf-8"
             )
             return str(path)
+        assert args[2:4] == ["--directory", str(repo / "crew")]
+        assert args[7] == "shopil_crew"
         path = Path(args[-1])
         d = json.loads(path.read_bytes())
         records = [{"family": k, **r} for k, r in facts(d)]

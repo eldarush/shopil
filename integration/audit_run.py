@@ -3,17 +3,15 @@
 import argparse
 import json
 import re
-import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "crew"))
-from crew_cli.checks import check
-from crew_cli.evidence import Snapshot, facts, utc
-from crew_cli.models import AnalystReport, DecisionPlan, Evaluation
-from crew_cli.policy import verify_plan
-from crew_cli.quality import genuine, plan_hash
-from crew_cli.sequence import ROLES, Attempt
+from shopil_crew.checks import check
+from shopil_crew.evidence import Snapshot, facts, utc
+from shopil_crew.models import AnalystReport, DecisionPlan, Evaluation
+from shopil_crew.policy import verify_plan
+from shopil_crew.quality import genuine, plan_hash
+from shopil_crew.sequence import ROLES, Attempt
 
 REQUIRED = {
     "S1",

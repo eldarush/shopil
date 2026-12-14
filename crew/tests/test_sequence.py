@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from crew_cli.models import AnalystReport, DecisionPlan, Evaluation
-from crew_cli.sequence import kickoff, output
+from shopil_crew.models import AnalystReport, DecisionPlan, Evaluation
+from shopil_crew.sequence import kickoff, output
 
 REQUEST = """Synthetic snapshot_id s1. Question מה מצב מוצר 6? UTC range [10:00,10:01).
 Only fact: source demo, product_id 6, window 10:00-10:01, metric order_count, value 1, unit orders, evidence_ids ["r1"].

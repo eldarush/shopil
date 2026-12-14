@@ -6,7 +6,7 @@ from html import escape
 
 import gradio as gr
 
-from ui_adapter import Session, ask
+from shopil_crew.ui_adapter import Session, ask
 
 from .checks import scoped
 

@@ -7,11 +7,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import uuid4
 
-from crew_cli.evidence import Snapshot, facts, utc
-from crew_cli.models import DecisionPlan
-from crew_cli.policy import verify_plan
+from shopil_crew.evidence import Snapshot, facts, utc
+from shopil_crew.models import DecisionPlan
+from shopil_crew.policy import verify_plan
 
-A2 = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass
@@ -30,7 +30,12 @@ class View:
 
 def command(args, timeout):
     return subprocess.run(
-        args, check=True, timeout=timeout, capture_output=True, encoding="utf-8"
+        args,
+        cwd=ROOT,
+        check=True,
+        timeout=timeout,
+        capture_output=True,
+        encoding="utf-8",
     ).stdout.strip()
 
 
@@ -77,12 +82,12 @@ def ask(session, manifest, warehouse, question, start, end):
             [
                 "uv",
                 "run",
-                "--directory",
-                str(A2 / "evidence"),
+                "--project",
+                str(ROOT / "data_access"),
                 "--locked",
                 "python",
                 "-m",
-                "evidence_cli",
+                "data_access.evidence_cli",
                 "capture",
                 "--manifest",
                 str(manifest.resolve()),
@@ -122,11 +127,11 @@ def ask(session, manifest, warehouse, question, start, end):
                 "uv",
                 "run",
                 "--directory",
-                str(A2 / "crew"),
+                str(ROOT / "crew"),
                 "--locked",
                 "python",
                 "-m",
-                "crew_cli",
+                "shopil_crew",
                 "answer",
                 "--snapshot",
                 str(captured),
