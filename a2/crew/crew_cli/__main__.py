@@ -14,7 +14,19 @@ def main():
     cmd = commands.add_parser("answer")
     cmd.add_argument("--snapshot", type=Path, required=True)
     cmd.add_argument("--barrier", type=Path)
+    ui = commands.add_parser("ui")
+    ui.add_argument("--manifest", type=Path, required=True)
+    ui.add_argument("--warehouse", type=Path, required=True)
     args = parser.parse_args()
+    if args.command == "ui":
+        from .dashboard import build
+
+        manifest = args.manifest.resolve(strict=True)
+        warehouse = args.warehouse.resolve(strict=True)
+        build(manifest, warehouse).launch(
+            server_name="127.0.0.1", share=False, inbrowser=False
+        )
+        return 0
     path = args.snapshot.resolve(strict=True)
     snap = Snapshot(path.read_bytes())
     d = snap.data

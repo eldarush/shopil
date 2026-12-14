@@ -45,3 +45,13 @@ The controller allows at most three full attempts on one SHA-256 digest. Malform
 ## Capture adapter
 
 The manager stores requests/<uuid>.json with request_id, question, start and end in the run directory. It executes `uv run --directory a2/evidence --locked python -m evidence_cli capture --manifest M --warehouse W --request Q` once per submission. Q is the absolute JSON path. The evidence process must echo request_id unchanged in the frozen snapshot, print a single fresh, absolute snapshot path and exit successfully. Another process runs the answer command against that file. The adapter rejects mismatched question, range, identity, digest changes, stale replies and invalid publication envelopes. The per-session token drops out-of-order completions. Rejected drafts stay in private agent logs for a separate review panel. Tests replace only the process boundary. The release path has no fixture selector.
+
+## Hebrew manager page
+
+```powershell
+uv run --directory a2/crew --locked python -m crew_cli ui --manifest "$r\manifest.json" --warehouse "D:\path\warehouse.duckdb"
+```
+
+Open the printed loopback URL. Use the first minute after B. For the gap question after C select 10:00–10:05 UTC. Submit once per question. Inspect each table and its own chart in integer agorot. Bar length is relative to that chart's maximum. Expand the source panel for raw facts. Only the diagnostics panel contains rejected drafts. No action is executed. Close with Ctrl+C. This command requires the running evidence lane and warehouse.
+
+For isolated browser QA only, set `$env:PYTHONPATH="$PWD/a2/crew"` and execute `uv run --directory a2/crew --locked python tests/test_c7.py`. On localhost:58744 use 1, 2, rejected and error to render synthetic states. This preview bypasses capture and inference and cannot serve as submission evidence. Clear PYTHONPATH afterwards.
