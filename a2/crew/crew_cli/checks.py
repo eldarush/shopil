@@ -153,7 +153,7 @@ def check(snapshot, attempt, receipts, result):
                 and not any(
                     f == "top2_1m"
                     and other["product_id"] == rec.product_id
-                    and other["window_start"] == row["window_start"]
+                    and utc(other["window_start"]) == utc(row["window_start"])
                     and other["order_amount_cents"] == row["order_amount_cents"]
                     for f, other in cited
                 )
