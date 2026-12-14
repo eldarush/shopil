@@ -25,3 +25,19 @@ Both Analyst and Critic must read both tools separately. The gate reconciles ret
 ## Priority rule
 
 A final alerts_1m row with at least three negatives inside the UTC half-open interval warrants inspection. Otherwise monitor, or explicitly report insufficient evidence. Rank and order value never increase priority. Display cents using Decimal. SQL supplies the aggregate figures. Keep historical paid ILS separate and show the SQL gap with the Kafka late events and B receipt. The Actor selects a scoped priority and action. The renderer binds every number and the publication check reconstructs each cited message. See tests/test_c5.py.
+
+## Processing a question
+
+From repository root, use an absolute path to a published snapshot. An optional, **fresh** barrier directory pauses the first question while the consumer advances.
+
+```powershell
+$r = "$PWD\Output\<run_id>"
+uv run --directory a2/crew --locked python -m crew_cli answer --snapshot "$r\snapshots\<S1>.json" --barrier "$r\question1"
+uv run --directory a2/crew --locked python -m crew_cli answer --snapshot "$r\snapshots\<S2>.json"
+```
+
+The demo driver observes question1/ready after S1 binding. In a second terminal drive LATE then C, verify the durable keys and create question1/release within 180 seconds. Only then capture a separate S2. Names under snapshots must equal the snapshot_id and the run folder must equal run_id. Keep snapshots immutable. No barrier is needed for ordinary questions.
+
+Each attempt gives both reading agents two mandatory BaseTool invocations from inside their tasks and each of three agents one local inference. The Analyst selects a focus and limitation over the observed rows. The Actor chooses actions from the policy-safe options and explicitly reselects disputed currency displays on revision. Evidence values, types and Hebrew numeric clauses are projected deterministically. The Critic sees the actual proposal and an independent lookup of its citations. A verdict alone cannot bypass the checks. Focused Hebrew questions can specify a product number. The interval comes from UTC fields, not natural-language date parsing.
+
+The controller allows at most three full attempts on one SHA-256 digest. Malformed outputs and provider errors stop the request. JSON stdout includes status, snapshot_id, plan and feedback. Exit 1 signals a logged runtime error. The manager only sees approved plans. Each execution has a separate agents/<snapshot_id>/<uuid>.json under the run, including model choices, task order, receipts, retries and approved-only history. Keep logs private. Tests/test_c6.py uses labeled simulations to exercise boundary cases.
