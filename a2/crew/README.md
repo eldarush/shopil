@@ -21,3 +21,7 @@ The examples in tests are hand-written development inputs from the team plan. A 
 ## Independent verification
 
 Both Analyst and Critic must read both tools separately. The gate reconciles returned IDs against the exact snapshot, role, attempt and digest, then checks each reported metric including nulls, units, source and bounds. The gate is deliberately stricter than optional historical lookups. Run tests/test_c4.py for borrowed receipt and mismatch cases.
+
+## Priority rule
+
+A final alerts_1m row with at least three negatives inside the UTC half-open interval warrants inspection. Otherwise monitor, or explicitly report insufficient evidence. Rank and order value never increase priority. Display cents using Decimal. SQL supplies the aggregate figures. Keep historical paid ILS separate and show the SQL gap with the Kafka late events and B receipt. The Actor selects a scoped priority and action. The renderer binds every number and the publication check reconstructs each cited message. See tests/test_c5.py.
