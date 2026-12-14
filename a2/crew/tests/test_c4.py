@@ -100,3 +100,45 @@ def test_point_claim_and_corroboration(data, instant, valid):
     else:
         with pytest.raises(ValueError, match="verify"):
             check(snap, 1, receipts, result)
+
+
+def test_other_product_needs_explicit_store_reconciliation():
+    from pathlib import Path
+
+    from crew_cli.evidence import Snapshot
+
+    snap = Snapshot(Path(__file__).with_name("synthetic-2.json").read_bytes())
+    receipts = []
+    for role in ("Analyst", "Critic"):
+        read_sources(
+            SimpleNamespace(agent=SimpleNamespace(tools=bind(snap, role, 1, receipts))),
+            snap.data,
+        )
+    sid = snap.data["snapshot_id"]
+    report = AnalystReport(
+        snapshot_id=sid,
+        findings=[next(findings(snap.data["rows"][0]))],
+        limitations=["scope"],
+    )
+    rec = {
+        "product_id": 5,
+        "priority": "high",
+        "action": "בדקו",
+        "rationale": "התראה",
+        "missing_information": "גורם",
+        "evidence_ids": ["metrics_1m-5", "late"],
+    }
+
+    def validate():
+        plan = DecisionPlan(snapshot_id=sid, summary="בדיקה", recommendations=[rec])
+        return check(
+            snap,
+            1,
+            receipts,
+            Attempt(report, plan, Evaluation(is_acceptable=True, feedback="check")),
+        )
+
+    with pytest.raises(ValueError, match="source product"):
+        validate()
+    rec["evidence_ids"].append("gap")
+    assert "late" in validate()

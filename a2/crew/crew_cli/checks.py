@@ -87,6 +87,11 @@ def check(snapshot, attempt, receipts, result):
         ):
             raise ValueError("borrowed receipt")
         key = (role, r["tool"])
+        if role not in ("Analyst", "Critic") or r["tool"] not in (
+            "read_evidence",
+            "read_product_context",
+        ):
+            raise ValueError("unexpected receipt")
         expected = {"read_evidence": stream, "read_product_context": history}[r["tool"]]
         if key in seen or set(r["returned_ids"]) != expected:
             raise ValueError(f"incomplete {key} read")
@@ -116,7 +121,27 @@ def check(snapshot, attempt, receipts, result):
             cited.append((family, row))
             if family != "products" and not scoped(row, data):
                 raise ValueError(f"window outside question {key}")
-            if family in ("reconciliation", "source_evidence"):
+            if family == "reconciliation":
+                continue
+            if family == "source_evidence":
+                # A store-wide SQL delta may cite an order from a different
+                # product (s017 is product 7, whereas the alert is product 5).
+                if row.get("product_id") not in (None, rec.product_id):
+                    report = data["reconciliation"]
+                    if not (
+                        report
+                        and report["evidence_id"] in rec.evidence_ids
+                        and key in report["source_ids"]
+                        and row.get("event_id")
+                        and scoped(
+                            row,
+                            {
+                                "start": report["window_start"],
+                                "end": report["window_end"],
+                            },
+                        )
+                    ):
+                        raise ValueError(f"wrong source product {key}")
                 continue
             if row.get("product_id") != rec.product_id and family != "top2_1m":
                 raise ValueError(f"wrong product {key}")
