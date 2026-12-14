@@ -27,3 +27,5 @@ jobs:
       - run: uv sync --directory a2/crew --locked
       - run: uv run --directory a2/crew --locked ruff check crew_cli tests
       - run: uv run --directory a2/crew --locked python -m pytest -q
+      - run: uv run --directory a2/crew --locked python -m pytest -q ../demo/tests/test_c10.py
+      - run: uv run --directory a2/crew --locked ruff check ui_adapter ../demo/audit_run.py ../demo/tests/test_c10.py
