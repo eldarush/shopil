@@ -17,3 +17,7 @@ Each attempt builds fresh agents and tasks, using CrewAI sequential execution an
 ## Snapshot v1
 
 The examples in tests are hand-written development inputs from the team plan. A Snapshot owns the UTF-8 bytes and hashes them with SHA-256. Each read returns a fresh copy. Call read_evidence with snapshot_id and optional result_type, product_id or evidence_ids. read_product_context requires snapshot_id and product_ids. The tool preserves frozen review excerpts, product and historical fields. Missing records return an empty list. Filter validation runs before access and foreign IDs fail. No tool accepts a path or SQL. Run pytest with -s tests/test_c3.py to capture synthetic receipts.
+
+## Independent verification
+
+Both Analyst and Critic must read both tools separately. The gate reconciles returned IDs against the exact snapshot, role, attempt and digest, then checks each reported metric including nulls, units, source and bounds. The gate is deliberately stricter than optional historical lookups. Run tests/test_c4.py for borrowed receipt and mismatch cases.
