@@ -132,7 +132,13 @@ def genuine(trial):
         and "₪10,000" in wrong["rationale"]
         and "₪100.00" in revision["rationale"]
         and wrong["evidence_ids"] == revision["evidence_ids"]
-        and last["actor_choice"].get("corrected_ILS_5") == "100.00"
+        and any(
+            step["actor_choice"].get("corrected_ILS_5") == "100.00"
+            and (chosen := product(step))
+            and "₪100.00" in chosen["rationale"]
+            and chosen["evidence_ids"] == wrong["evidence_ids"]
+            for step in steps[1:]
+        )
         and last["evaluation"]["is_acceptable"] is True
         and trial["terminal"]["plan"] == last["draft"]
         and all(step["digest"] == trial["digest"] for step in steps)

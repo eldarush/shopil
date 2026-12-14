@@ -141,6 +141,13 @@ def test_only_a_model_rejection_and_matching_revision_qualify():
         "terminal": {"status": "approved", "plan": proposal.model_dump()},
     }
     assert genuine(trial)
+    retained = {**last, "actor_choice": {}}
+    second = {
+        **last,
+        "evaluation": {"is_acceptable": False, "feedback": "revise action"},
+    }
+    assert genuine({**trial, "attempts": [first, second, retained]})
+    assert not genuine({**trial, "attempts": [first, retained]})
     assert not genuine({**trial, "provider": "simulation"})
     first["evaluation"]["is_acceptable"] = True
     assert not genuine(trial)
