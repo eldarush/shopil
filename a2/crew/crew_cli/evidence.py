@@ -108,10 +108,10 @@ class ReadTool(BaseTool):
 
 
 def bind(snapshot, role, attempt, receipts):
-    data = snapshot.data
 
     def build(name, schema, history):
         def read(**kwargs):
+            data = snapshot.data
             if len(receipts) >= 4:
                 raise RuntimeError("tool call limit")
             q = schema.model_validate(kwargs)

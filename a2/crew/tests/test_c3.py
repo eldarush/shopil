@@ -57,3 +57,21 @@ def test_unique(data):
     data["rows"].append(data["rows"][0])
     with pytest.raises(ValueError, match="duplicate"):
         Snapshot(json.dumps(data).encode())
+
+
+def test_nested_results_cannot_mutate_later_reads(snap):
+    evidence, history = bind(snap, "Analyst", 1, [])
+    params = {"snapshot_id": "synthetic-1", "evidence_ids": ["metrics_1m-5"]}
+    evidence.run(**params)["records"][0]["units"]["order_amount_cents"] = "ILS"
+    assert (
+        evidence.run(**params)["records"][0]["units"]["order_amount_cents"] == "agorot"
+    )
+    history.run(snapshot_id="synthetic-1", product_ids=[5])["records"][0][
+        "units"
+    ].clear()
+    assert (
+        history.run(snapshot_id="synthetic-1", product_ids=[5])["records"][0]["units"][
+            "revenue"
+        ]
+        == "ILS"
+    )
