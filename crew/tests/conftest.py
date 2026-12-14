@@ -3,12 +3,14 @@ from pathlib import Path
 
 import pytest
 
-from crew_cli.evidence import Snapshot
+from shopil_crew.evidence import Snapshot
 
 
 @pytest.fixture
 def data():
-    return json.loads((Path(__file__).parent / "synthetic-1.json").read_bytes())
+    return json.loads(
+        (Path(__file__).parent / "fixtures" / "synthetic-1.json").read_bytes()
+    )
 
 
 @pytest.fixture

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from crew_cli.evidence import Snapshot, bind
+from shopil_crew.evidence import Snapshot, bind
 
 
 def test_bound_tools(tmp_path, snap):
@@ -11,7 +11,9 @@ def test_bound_tools(tmp_path, snap):
     latest.write_bytes(snap.raw)
     log = []
     evidence, history = bind(Snapshot(latest.read_bytes()), "Analyst", 1, log)
-    other = Snapshot((Path(__file__).parent / "synthetic-2.json").read_bytes())
+    other = Snapshot(
+        (Path(__file__).parent / "fixtures" / "synthetic-2.json").read_bytes()
+    )
     latest.write_bytes(other.raw)
     sid = snap.data["snapshot_id"]
     assert evidence.run(snapshot_id=sid, result_type="reconciliation")["records"] == []

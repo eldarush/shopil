@@ -1,5 +1,7 @@
 # Process lifecycle
 
+For the second assignment, [audit a completed Kafka and Flink run](../docs/crew-audit.md) with the isolated Crew environment. The original demo and smoke commands below continue to use the Assignment 1 stack.
+
 Complete batch loading and dbt before starting chat. The batch process must exit successfully and release DuckDB. Streaming then starts and must commit a new checkpoint before the chat process launches; it continues processing while chat waits for model responses.
 
 `integration.run.run_stack(batch_command, chat_command, stream_db=..., mode="live")` supervises this order. Commands are explicit argument lists, executed without a shell. The caller supplies the real batch command and the chat's managed command; there is no mock or reviews-only substitute for the complete batch pipeline. Set `mode="microbatch"` for the other ingestion mode.

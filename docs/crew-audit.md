@@ -40,8 +40,8 @@ Example cases.json structure (replace every placeholder with a different actual 
 ```
 
 ```powershell
-uv run --directory a2/crew --locked python -m pytest -qs ../demo/tests/test_c10.py
-uv run --directory a2/crew --locked python ../demo/audit_run.py "$PWD\Output\<run_id>"
+uv run --directory crew --locked python -m pytest -qs tests/test_release_audit.py
+uv run --project crew --locked python -m integration.audit_run "$PWD\Output\<run_id>"
 ```
 
 The audit exits nonzero for missing, inconsistent or simulated mandatory artifacts. On success, claims.json records each finding and the associated reads, attempt and publication status. An approved attempt can contain findings beyond those displayed. Inspect the approved plan for exact recommendation references. Never reuse a report after a failed rerun. This consistency check cannot authenticate human signatures, detect all fabricated observations or establish the semantic correctness of a decision. Review the source captures, screenshots and explanations directly before packaging.

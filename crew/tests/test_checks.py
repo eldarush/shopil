@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from crew_cli.checks import check, findings, read_sources
-from crew_cli.evidence import bind
-from crew_cli.models import AnalystReport, DecisionPlan, Evaluation
-from crew_cli.sequence import Attempt
+from shopil_crew.checks import check, findings, read_sources
+from shopil_crew.evidence import bind
+from shopil_crew.models import AnalystReport, DecisionPlan, Evaluation
+from shopil_crew.sequence import Attempt
 
 
 @pytest.mark.parametrize(
@@ -66,7 +66,7 @@ def test_gate(snap, fault):
 def test_point_claim_and_corroboration(data, instant, valid):
     import json
 
-    from crew_cli.evidence import Snapshot
+    from shopil_crew.evidence import Snapshot
 
     event = {
         "source": "broker",
@@ -105,9 +105,11 @@ def test_point_claim_and_corroboration(data, instant, valid):
 def test_other_product_needs_explicit_store_reconciliation():
     from pathlib import Path
 
-    from crew_cli.evidence import Snapshot
+    from shopil_crew.evidence import Snapshot
 
-    snap = Snapshot(Path(__file__).with_name("synthetic-2.json").read_bytes())
+    snap = Snapshot(
+        (Path(__file__).parent / "fixtures" / "synthetic-2.json").read_bytes()
+    )
     receipts = []
     for role in ("Analyst", "Critic"):
         read_sources(

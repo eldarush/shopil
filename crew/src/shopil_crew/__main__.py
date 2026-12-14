@@ -9,7 +9,7 @@ from .evidence import Snapshot
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="crew_cli")
+    parser = argparse.ArgumentParser(prog="shopil_crew")
     commands = parser.add_subparsers(dest="command", required=True)
     cmd = commands.add_parser("answer")
     cmd.add_argument("--snapshot", type=Path, required=True)
@@ -19,7 +19,7 @@ def main():
     ui.add_argument("--warehouse", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "ui":
-        from .dashboard import build
+        from .app import build
 
         manifest = args.manifest.resolve(strict=True)
         warehouse = args.warehouse.resolve(strict=True)

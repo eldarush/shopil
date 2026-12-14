@@ -3,8 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from crew_cli.controller import answer
-from crew_cli.runtime import run_attempt
+from shopil_crew.controller import answer
+from shopil_crew.runtime import run_attempt
 
 
 def simulate(monkeypatch, verdicts):
@@ -16,7 +16,7 @@ def simulate(monkeypatch, verdicts):
             return {"feedback": "verdict", "is_acceptable": verdict}
         return {k: v["enum"][0] for k, v in schema["properties"].items()}
 
-    monkeypatch.setattr("crew_cli.runtime.generate", generate)
+    monkeypatch.setattr("shopil_crew.runtime.generate", generate)
 
 
 @pytest.mark.parametrize(
@@ -65,7 +65,7 @@ def test_barriers(snap, tmp_path, monkeypatch):
 
 
 def test_tool_budget(snap):
-    from crew_cli.evidence import bind
+    from shopil_crew.evidence import bind
 
     tool = bind(snap, "Critic", 1, [])[0]
     for _ in range(4):

@@ -1,5 +1,7 @@
 # ShopIL data and evidence contract
 
+For Kafka and Flink, see the [Assignment 2 extension](flink-evidence.md). It reuses the historical mart and defines per-topic next offsets for the new result consumer.
+
 This contract describes the implemented DuckDB/SQLite readers and immutable evidence types. Track open cross-source mapping decisions in SHOPIL-9. The DuckDB names reflect the pinned ETL lab and authored review models; the SQLite names reflect the course streaming engine.
 
 ## Historical DuckDB

@@ -1,19 +1,15 @@
 """All traces here are synthetic and generated only in pytest's private directory."""
 
 import json
-import sys
 from copy import deepcopy
 from pathlib import Path
 
 import pytest
+from integration.audit_run import human, inspect_answer
 
-DEMO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(DEMO))
-from audit_run import human, inspect_answer
-
-from crew_cli.controller import answer
-from crew_cli.evidence import Snapshot
-from crew_cli.quality import sheet
+from shopil_crew.controller import answer
+from shopil_crew.evidence import Snapshot
+from shopil_crew.quality import sheet
 
 
 @pytest.fixture
@@ -23,8 +19,10 @@ def trace(tmp_path, monkeypatch):
             return {"feedback": "ok", "is_acceptable": True}
         return {k: v["enum"][0] for k, v in schema["properties"].items()}
 
-    monkeypatch.setattr("crew_cli.runtime.generate", fake)
-    snap = Snapshot((DEMO.parent / "crew" / "tests" / "synthetic-2.json").read_bytes())
+    monkeypatch.setattr("shopil_crew.runtime.generate", fake)
+    snap = Snapshot(
+        (Path(__file__).parent / "fixtures" / "synthetic-2.json").read_bytes()
+    )
     assert answer(snap, tmp_path)["status"] == "approved"
     log = json.loads(next(tmp_path.rglob("*.json")).read_bytes())
     return snap, log
@@ -74,7 +72,7 @@ def test_mutations(trace):
 
 
 def test_no_reference_or_simulations(trace):
-    from audit_run import verify_source
+    from integration.audit_run import verify_source
 
     snap, log = trace
     d = snap.data
@@ -88,7 +86,7 @@ def test_no_reference_or_simulations(trace):
 
 
 def test_cursor_progression_and_logical_keys(trace):
-    from audit_run import cursor_map, progression
+    from integration.audit_run import cursor_map, progression
 
     snap, _ = trace
     data = snap.data
@@ -115,7 +113,7 @@ def test_cursor_progression_and_logical_keys(trace):
 
 
 def test_late_event_and_delta_comparison():
-    from audit_run import late_proof, utc
+    from integration.audit_run import late_proof, utc
 
     report = {
         "evidence_id": "sql",

@@ -1,14 +1,16 @@
 import json
 from pathlib import Path
 
-from crew_cli.dashboard import build, render
-from crew_cli.evidence import Snapshot, facts
-from crew_cli.policy import plan_for
-from ui_adapter import View
+from shopil_crew.app import build, render
+from shopil_crew.evidence import Snapshot, facts
+from shopil_crew.policy import plan_for
+from shopil_crew.ui_adapter import View
 
 
 def preview(number, status="approved"):
-    snap = Snapshot(Path(__file__).with_name(f"synthetic-{number}.json").read_bytes())
+    snap = Snapshot(
+        (Path(__file__).parent / "fixtures" / f"synthetic-{number}.json").read_bytes()
+    )
     rows = [{"family": f, **r} for f, r in facts(snap.data)]
     plan = plan_for(snap.data, rows, [(5, "high", "review")])
     return View(
@@ -38,7 +40,7 @@ def test_escape(data):
 
 if __name__ == "__main__":
     # Test-only browser rehearsal with the same page. No switch in the release CLI.
-    import crew_cli.dashboard as ui
+    import shopil_crew.app as ui
 
     def example(session, manifest, warehouse, q, a, b):
         return preview(
@@ -52,7 +54,7 @@ if __name__ == "__main__":
 
 
 def test_rejected_drafts_are_review_only(tmp_path):
-    from crew_cli.dashboard import review_details
+    from shopil_crew.app import review_details
 
     view = preview(1, "rejected")
     snap = view.snapshot

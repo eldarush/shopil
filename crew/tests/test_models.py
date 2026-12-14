@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from crew_cli.models import (
+from shopil_crew.models import (
     AnalystReport,
     DecisionPlan,
     Evaluation,

@@ -3,13 +3,15 @@ from pathlib import Path
 
 import pytest
 
-from crew_cli.evidence import Snapshot, facts
-from crew_cli.policy import plan_for
-from crew_cli.quality import misstate, sheet
+from shopil_crew.evidence import Snapshot, facts
+from shopil_crew.policy import plan_for
+from shopil_crew.quality import misstate, sheet
 
 
 def cases():
-    data = json.loads(Path(__file__).with_name("synthetic-1.json").read_bytes())
+    data = json.loads(
+        (Path(__file__).parent / "fixtures" / "synthetic-1.json").read_bytes()
+    )
     data.update(
         snapshot_id="dev-correction",
         run_id="synthetic-quality",
@@ -97,9 +99,9 @@ def test_quality(tmp_path):
 
 
 if __name__ == "__main__":
-    from crew_cli.controller import answer
+    from shopil_crew.controller import answer
 
-    root = Path("../../Output/synthetic-quality")
+    root = Path(__file__).resolve().parents[2] / "Output" / "synthetic-quality"
     (root / "snapshots").mkdir(parents=True, exist_ok=True)
     for snap in cases():
         sid = snap.data["snapshot_id"]
@@ -115,7 +117,7 @@ if __name__ == "__main__":
 
 
 def test_only_a_model_rejection_and_matching_revision_qualify():
-    from crew_cli.quality import genuine
+    from shopil_crew.quality import genuine
 
     snap = next(cases())
     data = snap.data
