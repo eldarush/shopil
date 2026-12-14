@@ -13,3 +13,7 @@ The second command makes a real loopback structured-output request and prints ru
 ## Three-agent smoke
 
 Each attempt builds fresh agents and tasks, using CrewAI sequential execution and actual typed task contexts. The local BaseLLM adapter uses Ollama structured generation. The final task stores Evaluation, while the Actor task retains the plan. To exercise the transport on a small synthetic question, set `$env:SHOPIL_SMOKE="1"`, run `uv run --directory a2/crew --locked python -m pytest -qs tests/test_c2.py` and then `Remove-Item Env:SHOPIL_SMOKE`. The offline test substitutes typed responses inside a real Crew.
+
+## Snapshot v1
+
+The examples in tests are hand-written development inputs from the team plan. A Snapshot owns the UTF-8 bytes and hashes them with SHA-256. Each read returns a fresh copy. Call read_evidence with snapshot_id and optional result_type, product_id or evidence_ids. read_product_context requires snapshot_id and product_ids. The tool preserves frozen review excerpts, product and historical fields. Missing records return an empty list. Filter validation runs before access and foreign IDs fail. No tool accepts a path or SQL. Run pytest with -s tests/test_c3.py to capture synthetic receipts.

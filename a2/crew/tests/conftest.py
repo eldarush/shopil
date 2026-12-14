@@ -1,0 +1,16 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from crew_cli.evidence import Snapshot
+
+
+@pytest.fixture
+def data():
+    return json.loads((Path(__file__).parent / "synthetic-1.json").read_bytes())
+
+
+@pytest.fixture
+def snap(data):
+    return Snapshot(json.dumps(data).encode())

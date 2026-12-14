@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "run_id": "fixture-only-01",
+  "snapshot_id": "synthetic-2",
+  "question": "למה סכומי החלונות שונים?",
+  "start": "2026-01-15T10:00:00.000Z",
+  "end": "2026-01-15T10:05:00.000Z",
+  "captured_at": "2026-01-15T10:06:20.000Z",
+  "history_version": "fixture-2025",
+  "offsets": [
+    {
+      "run_id": "fixture-only-01",
+      "topic": "test-metrics_1m",
+      "partition": 0,
+      "next_offset": 2
+    },
+    {
+      "run_id": "fixture-only-01",
+      "topic": "test-metrics_5m",
+      "partition": 0,
+      "next_offset": 2
+    },
+    {
+      "run_id": "fixture-only-01",
+      "topic": "test-top2_1m",
+      "partition": 0,
+      "next_offset": 2
+    },
+    {
+      "run_id": "fixture-only-01",
+      "topic": "test-alerts_1m",
+      "partition": 0,
+      "next_offset": 1
+    }
+  ],
+  "rows": [
+    {
+      "evidence_id": "metrics_1m-5",
+      "source": "test-metrics_1m",
+      "result_type": "metrics_1m",
+      "product_id": 5,
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "order_count": 1,
+      "order_amount_cents": 900,
+      "review_count": 3,
+      "negative_review_count": 3,
+      "avg_rating": 1.0,
+      "negative_review_pct": 100.0,
+      "units": {
+        "order_count": "orders",
+        "order_amount_cents": "agorot",
+        "review_count": "reviews",
+        "negative_review_count": "reviews",
+        "avg_rating": "stars",
+        "negative_review_pct": "percent"
+      }
+    },
+    {
+      "evidence_id": "metrics_1m-6",
+      "source": "test-metrics_1m",
+      "result_type": "metrics_1m",
+      "product_id": 6,
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "order_count": 1,
+      "order_amount_cents": 725,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null,
+      "units": {
+        "order_count": "orders",
+        "order_amount_cents": "agorot",
+        "review_count": "reviews",
+        "negative_review_count": "reviews",
+        "avg_rating": "stars",
+        "negative_review_pct": "percent"
+      }
+    },
+    {
+      "evidence_id": "top2_1m-5",
+      "source": "test-top2_1m",
+      "result_type": "top2_1m",
+      "product_id": 5,
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "order_count": 1,
+      "order_amount_cents": 900,
+      "review_count": 3,
+      "negative_review_count": 3,
+      "avg_rating": 1.0,
+      "negative_review_pct": 100.0,
+      "units": {
+        "order_count": "orders",
+        "order_amount_cents": "agorot",
+        "review_count": "reviews",
+        "negative_review_count": "reviews",
+        "avg_rating": "stars",
+        "negative_review_pct": "percent"
+      },
+      "rank": 1
+    },
+    {
+      "evidence_id": "top2_1m-6",
+      "source": "test-top2_1m",
+      "result_type": "top2_1m",
+      "product_id": 6,
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "order_count": 1,
+      "order_amount_cents": 725,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null,
+      "units": {
+        "order_count": "orders",
+        "order_amount_cents": "agorot",
+        "review_count": "reviews",
+        "negative_review_count": "reviews",
+        "avg_rating": "stars",
+        "negative_review_pct": "percent"
+      },
+      "rank": 2
+    },
+    {
+      "evidence_id": "alerts_1m-5",
+      "source": "test-alerts_1m",
+      "result_type": "alerts_1m",
+      "product_id": 5,
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "order_count": 1,
+      "order_amount_cents": 900,
+      "review_count": 3,
+      "negative_review_count": 3,
+      "avg_rating": 1.0,
+      "negative_review_pct": 100.0,
+      "units": {
+        "order_count": "orders",
+        "order_amount_cents": "agorot",
+        "review_count": "reviews",
+        "negative_review_count": "reviews",
+        "avg_rating": "stars",
+        "negative_review_pct": "percent"
+      },
+      "alert_type": "negative_reviews",
+      "negative_review_threshold": 3
+    },
+    {
+      "evidence_id": "metrics_5m-5",
+      "source": "test-metrics_5m",
+      "result_type": "metrics_5m",
+      "product_id": 5,
+      "window_size_seconds": 300,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:05:00.000Z",
+      "order_count": 1,
+      "order_amount_cents": 900,
+      "review_count": 3,
+      "negative_review_count": 3,
+      "avg_rating": 1.0,
+      "negative_review_pct": 100.0,
+      "units": {
+        "order_count": "orders",
+        "order_amount_cents": "agorot",
+        "review_count": "reviews",
+        "negative_review_count": "reviews",
+        "avg_rating": "stars",
+        "negative_review_pct": "percent"
+      }
+    },
+    {
+      "evidence_id": "metrics_5m-6",
+      "source": "test-metrics_5m",
+      "result_type": "metrics_5m",
+      "product_id": 6,
+      "window_size_seconds": 300,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:05:00.000Z",
+      "order_count": 2,
+      "order_amount_cents": 850,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null,
+      "units": {
+        "order_count": "orders",
+        "order_amount_cents": "agorot",
+        "review_count": "reviews",
+        "negative_review_count": "reviews",
+        "avg_rating": "stars",
+        "negative_review_pct": "percent"
+      }
+    }
+  ],
+  "products": [
+    {
+      "evidence_id": "h5",
+      "source": "marts.mart_product_reviews",
+      "product_id": 5,
+      "product_name": "Demo 5",
+      "paid_orders": 1,
+      "revenue": "9.90",
+      "units": {
+        "revenue": "ILS"
+      },
+      "review_count": 0,
+      "avg_rating": null,
+      "negative_reviews": 0,
+      "time_start": "2025-01-01",
+      "time_end": "2026-01-01"
+    },
+    {
+      "evidence_id": "h6",
+      "source": "marts.mart_product_reviews",
+      "product_id": 6,
+      "product_name": "Demo 6",
+      "paid_orders": 1,
+      "revenue": "9.90",
+      "units": {
+        "revenue": "ILS"
+      },
+      "review_count": 0,
+      "avg_rating": null,
+      "negative_reviews": 0,
+      "time_start": "2025-01-01",
+      "time_end": "2026-01-01"
+    }
+  ],
+  "availability": [
+    {
+      "evidence_id": "av-metrics_1m-5",
+      "source": "sqlite",
+      "units": "availability",
+      "product_id": 5,
+      "result_type": "metrics_1m",
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "status": "final",
+      "observed_at": "2026-01-15T10:06:20.000Z",
+      "cursor_topic": "test-metrics_1m",
+      "row_id": "metrics_1m-5"
+    },
+    {
+      "evidence_id": "av-metrics_1m-6",
+      "source": "sqlite",
+      "units": "availability",
+      "product_id": 6,
+      "result_type": "metrics_1m",
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "status": "final",
+      "observed_at": "2026-01-15T10:06:20.000Z",
+      "cursor_topic": "test-metrics_1m",
+      "row_id": "metrics_1m-6"
+    },
+    {
+      "evidence_id": "av-top2_1m-5",
+      "source": "sqlite",
+      "units": "availability",
+      "product_id": 5,
+      "result_type": "top2_1m",
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "status": "final",
+      "observed_at": "2026-01-15T10:06:20.000Z",
+      "cursor_topic": "test-top2_1m",
+      "row_id": "top2_1m-5"
+    },
+    {
+      "evidence_id": "av-top2_1m-6",
+      "source": "sqlite",
+      "units": "availability",
+      "product_id": 6,
+      "result_type": "top2_1m",
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "status": "final",
+      "observed_at": "2026-01-15T10:06:20.000Z",
+      "cursor_topic": "test-top2_1m",
+      "row_id": "top2_1m-6"
+    },
+    {
+      "evidence_id": "av-alerts_1m-5",
+      "source": "sqlite",
+      "units": "availability",
+      "product_id": 5,
+      "result_type": "alerts_1m",
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "status": "final",
+      "observed_at": "2026-01-15T10:06:20.000Z",
+      "cursor_topic": "test-alerts_1m",
+      "row_id": "alerts_1m-5"
+    },
+    {
+      "evidence_id": "av-metrics_5m-5",
+      "source": "sqlite",
+      "units": "availability",
+      "product_id": 5,
+      "result_type": "metrics_5m",
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:05:00.000Z",
+      "status": "final",
+      "observed_at": "2026-01-15T10:06:20.000Z",
+      "cursor_topic": "test-metrics_5m",
+      "row_id": "metrics_5m-5"
+    },
+    {
+      "evidence_id": "av-metrics_5m-6",
+      "source": "sqlite",
+      "units": "availability",
+      "product_id": 6,
+      "result_type": "metrics_5m",
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:05:00.000Z",
+      "status": "final",
+      "observed_at": "2026-01-15T10:06:20.000Z",
+      "cursor_topic": "test-metrics_5m",
+      "row_id": "metrics_5m-6"
+    }
+  ],
+  "source_evidence": [
+    {
+      "source": "test-B",
+      "evidence_id": "b",
+      "observed_at": "2026-01-15T10:01:08.000Z",
+      "units": "receipt",
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "ids": [
+        "metrics_1m-5",
+        "metrics_1m-6",
+        "top2_1m-5",
+        "top2_1m-6",
+        "alerts_1m-5"
+      ]
+    },
+    {
+      "evidence_id": "late",
+      "source": "fixture-source",
+      "partition": 0,
+      "offset": 6,
+      "event_id": "fixture-late",
+      "event_time": "2026-01-15T10:00:20.000Z",
+      "observed_at": "2026-01-15T10:02:00.000Z",
+      "product_id": 6,
+      "kind": "order",
+      "amount_cents": 125,
+      "units": "agorot"
+    }
+  ],
+  "reconciliation": {
+    "evidence_id": "gap",
+    "source": "test-sql",
+    "window_start": "2026-01-15T10:00:00.000Z",
+    "window_end": "2026-01-15T10:05:00.000Z",
+    "units": "agorot",
+    "minute_cents": 1625,
+    "five_minute_cents": 1750,
+    "delta_cents": 125,
+    "source_ids": [
+      "b",
+      "late",
+      "metrics_1m-5",
+      "metrics_1m-6",
+      "metrics_5m-5",
+      "metrics_5m-6"
+    ]
+  }
+}
