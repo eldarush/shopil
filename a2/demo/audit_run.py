@@ -103,6 +103,33 @@ def inspect_answer(log, snap, case):
                 and receipt["run_id"] == log["run_id"],
                 "receipt identity or order",
             )
+            expected_ids = [
+                row["evidence_id"]
+                for family, row in facts(d)
+                if (family == "products") == (tool == "read_product_context")
+            ]
+            require(receipt["returned_ids"] == expected_ids, "incomplete returned IDs")
+            params = receipt["parameters"]
+            if receipt["tool"] == "read_product_context":
+                require(
+                    params
+                    == {
+                        "snapshot_id": sid,
+                        "product_ids": [r["product_id"] for r in d["products"]],
+                    },
+                    "history parameters",
+                )
+            else:
+                require(
+                    params
+                    == {
+                        "snapshot_id": sid,
+                        "product_id": None,
+                        "evidence_ids": None,
+                        "result_type": None,
+                    },
+                    "evidence parameters",
+                )
         if case == "malformed":
             require(
                 len(steps) == 1
@@ -135,28 +162,6 @@ def inspect_answer(log, snap, case):
         )
         audited = check(snap, i, step["receipts"], result)
         require(step["checked_ids"] == audited, "checked IDs")
-        for receipt in step["receipts"]:
-            params = receipt["parameters"]
-            if receipt["tool"] == "read_product_context":
-                require(
-                    params
-                    == {
-                        "snapshot_id": sid,
-                        "product_ids": [r["product_id"] for r in d["products"]],
-                    },
-                    "history parameters",
-                )
-            else:
-                require(
-                    params
-                    == {
-                        "snapshot_id": sid,
-                        "product_id": None,
-                        "evidence_ids": None,
-                        "result_type": None,
-                    },
-                    "evidence parameters",
-                )
         approved = i == len(steps) and status == "approved"
         if approved:
             require(
@@ -346,7 +351,7 @@ def progression(first, second, manifest):
     )
 
 
-def late_proof(s2, cited, manifest, phases):
+def late_proof(s2, cited, manifest, phases, closed_ids):
     report = s2["reconciliation"]
     require(
         report
@@ -385,12 +390,15 @@ def late_proof(s2, cited, manifest, phases):
         "cited source proof",
     )
     receipts = [
-        r
-        for r in proof
-        if not r.get("event_id") and (r.get("phase") == "B" or r.get("ids"))
+        r for r in proof if not r.get("event_id") and r.get("phase", "B") == "B"
     ]
     require(
-        len(receipts) == 1 and utc(receipts[0]["observed_at"]) <= phases["LATE"],
+        len(receipts) == 1
+        and isinstance(receipts[0].get("ids"), list)
+        and bool(closed_ids)
+        and len(receipts[0]["ids"]) == len(closed_ids)
+        and set(receipts[0]["ids"]) == set(closed_ids)
+        and utc(receipts[0]["observed_at"]) < phases["LATE"],
         "B receipt",
     )
     for key, kind, product, offset, when in (
@@ -555,7 +563,7 @@ def audit(root):
         for r in logs["S2"]["terminal"]["plan"]["recommendations"]
         for k in r["evidence_ids"]
     }
-    late_proof(s2, cited, manifest, phases)
+    late_proof(s2, cited, manifest, phases, first_rows)
     return claims
 
 

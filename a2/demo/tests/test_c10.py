@@ -133,7 +133,12 @@ def test_late_event_and_delta_comparison():
             {"result_type": "metrics_5m", "order_amount_cents": 43000},
         ],
         "source_evidence": [
-            {"phase": "B", "observed_at": "2026-02-01T01:00:00Z", "evidence_id": "b"},
+            {
+                "phase": "B",
+                "ids": ["closed"],
+                "observed_at": "2026-02-01T01:00:00Z",
+                "evidence_id": "b",
+            },
             {
                 "kind": "order",
                 "product_id": 7,
@@ -160,10 +165,13 @@ def test_late_event_and_delta_comparison():
         set(report["source_ids"] + ["sql"]),
         {"source_topic": "test-source"},
         {"LATE": utc("2026-02-01T01:01:00Z")},
+        {"closed"},
     )
     late_proof(data, *args)
     for index, change, reason in (
-        (0, {"phase": "C"}, "B receipt"),
+        (0, {"phase": "C", "ids": ["other"]}, "B receipt"),
+        (0, {"ids": ["other"]}, "B receipt"),
+        (0, {"ids": []}, "B receipt"),
         (1, {"offset": 16}, "late source"),
         (2, {"topic": "other"}, "late source"),
     ):
@@ -202,3 +210,21 @@ def test_same_snapshot_different_plan_cannot_reuse_check(trace, tmp_path):
         )
     with pytest.raises(ValueError, match="unsigned"):
         human(tmp_path, snap, plan, "other.json", log["finished_at"])
+
+
+def test_malformed_verdict_requires_real_read_coverage(trace):
+    snap, log = trace
+    log.update(provider="simulation", history=[], error="ValidationError")
+    log["terminal"].update(status="error", plan=None)
+    step = log["attempts"][0]
+    step.pop("evaluation")
+    step["tasks"] = []
+    assert inspect_answer(log, snap, "malformed") == []
+    for key, value in (
+        ("parameters", {"snapshot_id": snap.data["snapshot_id"]}),
+        ("returned_ids", []),
+    ):
+        altered = deepcopy(log)
+        altered["attempts"][0]["receipts"][2][key] = value
+        with pytest.raises(ValueError, match="parameters|returned IDs"):
+            inspect_answer(altered, snap, "malformed")
