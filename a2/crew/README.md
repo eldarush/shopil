@@ -55,3 +55,22 @@ uv run --directory a2/crew --locked python -m crew_cli ui --manifest "$r\manifes
 Open the printed loopback URL. Use the first minute after B. For the gap question after C select 10:00–10:05 UTC. Submit once per question. Inspect each table and its own chart in integer agorot. Bar length is relative to that chart's maximum. Expand the source panel for raw facts. Only the diagnostics panel contains rejected drafts. No action is executed. Close with Ctrl+C. This command requires the running evidence lane and warehouse.
 
 For isolated browser QA only, set `$env:PYTHONPATH="$PWD/a2/crew"` and execute `uv run --directory a2/crew --locked python tests/test_c7.py`. On localhost:58744 use 1, 2, rejected and error to render synthetic states. This preview bypasses capture and inference and cannot serve as submission evidence. Clear PYTHONPATH afterwards.
+
+## Correction and quality experiment
+
+Collect **real** S1 and S2. Take two additional captures with the warehouse and running consumer. Ask “מה דירוג ביקורות מוצר 6 בזרם?” over the observed minutes and “מה סכום ההזמנות בחלון 10:05 עד 10:06?” over that UTC minute. Run the standard answer command once for each fresh snapshot. Look for unavailable rating and unknown amount. A zero result is a different observation.
+
+```powershell
+$s1 = "$r\snapshots\<S1>.json"
+$s2 = "$r\snapshots\<S2>.json"
+uv run --directory a2/crew --locked python -m crew_cli.quality correction --snapshot $s1
+uv run --directory a2/crew --locked python -m crew_cli.quality sheet --snapshot $s1
+uv run --directory a2/crew --locked python -m crew_cli.quality sheet --snapshot $s2
+$env:PYTHONPATH="$PWD/a2/crew"
+uv run --directory a2/crew --locked python tests/simulations.py --snapshot $s1
+Remove-Item Env:PYTHONPATH
+```
+
+The experiment intentionally replaces ₪100.00 with ₪10,000 in the first Actor draft only. A valid run requires a **false model verdict** with an explanation, an Actor selection of 100.00 on retry, unchanged IDs and a new positive evaluation. A programmatic veto without a Critic rejection fails this experiment. Inspect the trace even after approval. Keep failed trials. The simulations command prints two trace names for the three-rejection and malformed-verdict cases. Only these boundary checks use simulated verdicts for submission.
+
+The sheet command creates unsigned reviews/<id>.json once, listing the exact ordinary trace filename, a hash of the approved plan and every cited ID. When there is more than one approval, add `--trace <filename.json>` to select the ordinary trace. The correction command also checks the actual first verdict, same digest, feedback about units and final Actor choice. Run one experiment at a time for that snapshot. A human must compare every cited ID in each approved ordinary answer with actual SQL output and Kafka evidence, enter expected and actual observations, and explicitly check all seven dimensions. Use one or more claims per cited ID. Sign with a name and UTC timestamp only after all checks succeed. Fix any discrepancy and repeat with fresh captures. Never use tests/test_c8.py synthetic snapshots in a submission.
