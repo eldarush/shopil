@@ -45,6 +45,10 @@ def findings(row):
 
 
 def scoped(row, data):
+    if "event_time" in row:
+        return utc(data["start"]) <= utc(row["event_time"]) < utc(data["end"])
+    if row.get("phase") == "B" and "window_start" not in row:
+        return True  # Observation receipt, not an event-time amount.
     return (
         "window_start" in row
         and utc(data["start"]) <= utc(row["window_start"])
@@ -95,11 +99,9 @@ def check(snapshot, attempt, receipts, result):
         for key in claim.evidence_ids:
             if (
                 key not in index
-                or claim not in list(findings(index[key][1]))
-                or (
-                    index[key][0] not in ("products", "source_evidence")
-                    and not scoped(index[key][1], data)
-                )
+                or claim.model_copy(update={"evidence_ids": [key]})
+                not in list(findings(index[key][1]))
+                or (index[key][0] != "products" and not scoped(index[key][1], data))
             ):
                 raise ValueError(
                     f"{key} verify {claim.metric}={claim.value} {claim.unit} against source, scope and units"
@@ -112,10 +114,10 @@ def check(snapshot, attempt, receipts, result):
                 raise ValueError(f"unknown citation {key}")
             family, row = index[key]
             cited.append((family, row))
-            if family in ("reconciliation", "source_evidence"):
-                continue
             if family != "products" and not scoped(row, data):
                 raise ValueError(f"window outside question {key}")
+            if family in ("reconciliation", "source_evidence"):
+                continue
             if row.get("product_id") != rec.product_id and family != "top2_1m":
                 raise ValueError(f"wrong product {key}")
             direct |= family != "products" and row.get("product_id") == rec.product_id

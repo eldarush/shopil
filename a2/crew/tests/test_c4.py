@@ -58,3 +58,45 @@ def test_gate(snap, fault):
     else:
         with pytest.raises(ValueError):
             check(snap, 1, log, result)
+
+
+@pytest.mark.parametrize(
+    "instant,valid", [("09:59:59", False), ("10:00:00", True), ("10:05:00", False)]
+)
+def test_point_claim_and_corroboration(data, instant, valid):
+    import json
+
+    from crew_cli.evidence import Snapshot
+
+    event = {
+        "source": "broker",
+        "event_time": f"2026-01-15T{instant}Z",
+        "amount_cents": 125,
+        "units": "agorot",
+        "product_id": 6,
+    }
+    data["source_evidence"] = [{**event, "evidence_id": k} for k in ("one", "two")]
+    snap = Snapshot(json.dumps(data).encode())
+    receipts = []
+    for role in ("Analyst", "Critic"):
+        read_sources(
+            SimpleNamespace(agent=SimpleNamespace(tools=bind(snap, role, 1, receipts))),
+            data,
+        )
+    claim = next(findings(data["source_evidence"][0])).model_copy(
+        update={"evidence_ids": ["one", "two"]}
+    )
+    result = Attempt(
+        AnalystReport(
+            snapshot_id=data["snapshot_id"], findings=[claim], limitations=["scope"]
+        ),
+        DecisionPlan(
+            snapshot_id=data["snapshot_id"], summary="בדיקה", recommendations=[]
+        ),
+        Evaluation(feedback="ok", is_acceptable=True),
+    )
+    if valid:
+        assert "two" in check(snap, 1, receipts, result)
+    else:
+        with pytest.raises(ValueError, match="verify"):
+            check(snap, 1, receipts, result)
