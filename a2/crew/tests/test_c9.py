@@ -24,6 +24,8 @@ def commands(data, tmp_path, monkeypatch):
             state["captures"] += 1
             request = json.loads(Path(args[-1]).read_bytes())
             sid = request["request_id"]
+            if state.get("missing_id"):
+                del request["request_id"]
             path = root / "snapshots" / (sid + ".json")
             path.write_text(
                 json.dumps({**data, **request, "snapshot_id": sid}), encoding="utf-8"
@@ -57,6 +59,20 @@ def commands(data, tmp_path, monkeypatch):
         print(
             json.dumps([d["request_id"], d["question"], response], ensure_ascii=False)
         )
+        if action == "rejected":
+            folder = root / "agents" / path.stem
+            folder.mkdir(parents=True)
+            (folder / "rejection.json").write_text(
+                json.dumps(
+                    {
+                        "digest": ui.Snapshot(path.read_bytes()).digest,
+                        "terminal": response,
+                        "attempts": [
+                            {"draft": "private proposal", "feedback": "review only"}
+                        ],
+                    }
+                )
+            )
         return json.dumps(response)
 
     monkeypatch.setattr(ui, "command", fake)
@@ -88,6 +104,7 @@ def test_no_stale_plan(commands):
             "rejected" if status == "rejected" else "error"
         )
         assert state["captures"] == i
+        assert "private proposal" not in result.diagnostics
 
 
 def test_order(commands):
@@ -104,3 +121,10 @@ def test_order(commands):
         assert second.plan.snapshot_id != other.plan.snapshot_id
         assert second.snapshot.data["products"][1]["revenue"] == "9.90"
         assert second.snapshot.data["rows"][1]["order_amount_cents"] == 725
+
+
+def test_missing_request_id(commands):
+    state, ask = commands
+    state["missing_id"] = True
+    result = ask(ui.Session())
+    assert result.status == "error" and result.plan is None and result.snapshot is None

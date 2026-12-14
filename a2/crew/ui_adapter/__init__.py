@@ -108,7 +108,7 @@ def ask(session, manifest, warehouse, question, start, end):
             or sid != captured.stem
             or data["run_id"] != run_id
             or root.name != run_id
-            or data.get("request_id", token) != token
+            or data.get("request_id") != token
             or data["question"] != question
             or any(utc(data[k]) != utc(request[k]) for k in ("start", "end"))
         ):
@@ -137,21 +137,7 @@ def ask(session, manifest, warehouse, question, start, end):
             raise ValueError("capture changed")
         response = json.loads(raw)
         view = decode(snap, response)
-        diagnostics = [view.diagnostics]
-        for log in (root / "agents" / sid).glob("*.json"):
-            entry = json.loads(log.read_bytes())
-            if entry["digest"] == snap.digest and entry.get("terminal") == response:
-                diagnostics.extend(
-                    {"draft": e.get("draft"), "feedback": e.get("feedback")}
-                    for e in entry["attempts"]
-                    if e.get("draft") != response["plan"]
-                )
-        view = View(
-            view.status,
-            snap,
-            view.plan,
-            json.dumps(diagnostics, ensure_ascii=False, indent=2),
-        )
+
     except (
         subprocess.SubprocessError,
         OSError,
