@@ -60,6 +60,8 @@ For isolated browser QA only, execute `uv run --directory crew --locked python t
 
 ## Correction and quality experiment
 
+For a minute recommendation, the Critic sees the shekel amount extracted from the actual draft beside an independent conversion of the cited minute row. For a reconciliation question, verify the product's priority against its closed minute alert and the store totals against the SQL report, B receipt and late events. A product's five-minute amount can legitimately differ from its one-minute amount. Run `uv run --directory crew --locked python -m pytest -q tests/test_quality.py` to check these inputs offline. Only the live experiment below tests the model's verdict.
+
 Collect **real** S1 and S2. Take two additional captures with the warehouse and running consumer. Ask “מה דירוג ביקורות מוצר 6 בזרם?” over the observed minutes and “מה סכום ההזמנות בחלון 10:05 עד 10:06?” over that UTC minute. Run the standard answer command once for each fresh snapshot. Look for unavailable rating and unknown amount. A zero result is a different observation.
 
 ```powershell

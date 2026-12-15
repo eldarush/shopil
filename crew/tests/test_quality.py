@@ -6,6 +6,7 @@ import pytest
 from shopil_crew.evidence import Snapshot, facts
 from shopil_crew.policy import plan_for
 from shopil_crew.quality import misstate, sheet
+from shopil_crew.runtime import review_proposal
 
 
 def cases():
@@ -45,6 +46,46 @@ def cases():
         }
     ]
     yield Snapshot(json.dumps(data).encode())
+
+
+def test_critic_sees_actual_currency_claim_and_independent_value():
+    data = next(cases()).data
+    rows = [{"family": f, **r} for f, r in facts(data)]
+    plan = plan_for(data, rows, [(5, "high", "review")])
+    wrong = review_proposal(misstate(plan), rows)
+    assert "Proposal ILS: 10000.00\nTool ILS: 100.00" in wrong
+    assert "Proposal ILS: 100.00\nTool ILS: 100.00" in review_proposal(plan, rows)
+    minute = next(
+        r for r in rows if r["family"] == "metrics_1m" and r["product_id"] == 5
+    )
+    minute["order_amount_cents"] = 127
+    assert "Proposal ILS: 100.00\nTool ILS: 1.27" in review_proposal(plan, rows)
+
+
+def test_critic_separates_store_reconciliation_from_product_minute():
+    data = json.loads(
+        (Path(__file__).parent / "fixtures" / "synthetic-2.json").read_bytes()
+    )
+    rows = [{"family": f, **r} for f, r in facts(data)]
+    plan = plan_for(data, rows, [(5, "high", "review")])
+    prompt = review_proposal(plan, rows)
+    rec = plan.recommendations[0]
+    assert "STORE totals" in prompt
+    assert "closed minute alert" in prompt
+    for family in (
+        "metrics_1m",
+        "metrics_5m",
+        "alerts_1m",
+        "reconciliation",
+        "source_evidence",
+    ):
+        assert f'"family":"{family}"' in prompt
+    minute = next(
+        r for r in rows if r["family"] == "metrics_1m" and r["product_id"] == 5
+    )
+    assert f"Tool ILS: {minute['order_amount_cents'] / 100:.2f}" in prompt
+    assert data["reconciliation"]["evidence_id"] in rec.evidence_ids
+    assert f'"delta_cents":{data["reconciliation"]["delta_cents"]}' in prompt
 
 
 def test_quality(tmp_path):
