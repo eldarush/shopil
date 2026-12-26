@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/paulavrahami/kafka-python-lesson",
+  "revision": "c6b1938dae083f681bcbfffa0ac0b866d4958045",
+  "path": "flink_workshop",
+  "git_blob_sha1": {
+    ".gitignore": "3a668b67823eb718e15cb5aa5bb1654f80cb175d",
+    ".python-version": "44305e2f87d53931738d513de7305fda7697558b",
+    "01_Flink_Docker_HE.ipynb": "061badb1c5b29a9f29c0d5a66d7bfb21159a90b8",
+    "02_Flink_Confluent_Cloud_HE.ipynb": "9bd9faa4d0c2c834c71d4be49d7c7abe12d92b7f",
+    "CLOUD_VALIDATION_HE.md": "658b96eca6395f58faf937510fc9a7a9a0245a88",
+    "DOCKER_VALIDATION_HE.md": "7d64964dcbed2ce70e1c839dda086a6ba31f8d03",
+    "Dockerfile.flink": "9c5b6275465093762a8d651ec830403365db29fb",
+    "Dockerfile.flink.dockerignore": "5a16f4612549948954cde0bb20c7d25fc4d610ea",
+    "README.md": "b3c15b6a31454cc86069305f4f3d822962cba2ae",
+    "SETUP_UV.cmd": "aa3a4e9508bb41fdd00ad3b02038ba02d5cb1a5a",
+    "SOURCES_HE.md": "aa855ef011204296ebff102b671f84d785a68f57",
+    "cloud.env.example": "da7ac1aad3a501d8cb19a02ed02e64e5d850abd8",
+    "cloud_flink.py": "6bead394bb97af3dd7efbd8643a42ed22091459d",
+    "docker-compose.yml": "77add57451fbc1e62560e3e1561271951fc1d5af",
+    "docker_flink.py": "469ab6a648dda086a97ffae70f65bb3467eaef23",
+    "input/data_contract.json": "99ce95fd9803cd029acde747ac7c0dd388a31b85",
+    "input/events.csv": "2b633c762efe422a03b74e856f388a09b09faf30",
+    "input/expected_windows.json": "b88f80272d101425891fd89a40d7c800807fc8a3",
+    "lab_ui.py": "c298254dda1da166685e9a21ae0c431e059d5d5d",
+    "pyproject.toml": "cca5846bac71cb33316f2332dcdaf5bac568d2af",
+    "slides/Apache_Flink_Lecture_HE.pdf": "07ced60579386aa4a5f8cfe655d3e18fae8e3d5e",
+    "slides/Apache_Flink_Lecture_HE.pptx": "6960304e4cdcceb481ca98c472484bc5050216ee",
+    "uv.lock": "6250bbede48e1d42bc5468b75aeff470517bae1c"
+  }
+}
