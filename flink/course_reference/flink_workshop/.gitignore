@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+cloud.env
+.env
+.env.*
+!.env.example
+Output/
+Output_archive/
+*.secret
+*.credentials

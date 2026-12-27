@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1
+# Apache Flink 2.3.0 + the matching Kafka SQL connector 5.1.0-2.3.
+# https://flink.apache.org/downloads/
+FROM apache/flink:2.3.0-scala_2.12-java17@sha256:3a632e5b261bd3bc706d355ba3cfef1dd114d1a3474422d7a31408594278659c
+
+USER root
+ADD --checksum=sha256:08630bfc4bf1e82cf8d65fbdb04a97967216fc44acd4215708f9a5256fd2928a \
+    https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-connector-kafka/5.1.0-2.3/flink-sql-connector-kafka-5.1.0-2.3.jar \
+    /opt/flink/lib/flink-sql-connector-kafka-5.1.0-2.3.jar
+RUN chmod 644 /opt/flink/lib/flink-sql-connector-kafka-5.1.0-2.3.jar \
+    && ln -sf /opt/flink/opt/flink-sql-gateway-2.3.0.jar /opt/flink/lib/flink-sql-gateway-2.3.0.jar
+USER flink

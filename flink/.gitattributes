@@ -1,0 +1,2 @@
+# Keep the course workshop byte-for-byte identical to the pinned revision.
+course_reference/** -text whitespace=cr-at-eol
