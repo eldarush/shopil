@@ -1,7 +1,7 @@
 """Save SHOPIL-63 evidence: interrupt the real consumer process and compare it with a clean run."""
 
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 import json
 from pathlib import Path
@@ -81,29 +81,60 @@ class Run:
                           "payload": json.loads(payload)} for kind, partition, offset, payload in rows],
                 "next_offsets": {kind: cursors.get(topic) for kind, topic in self.topics.items()}}
 
-    def wait(self, rows: int) -> dict:
-        """Wait until the consumer is ready and has stored this many rows."""
+    def wait(self, rows: int, **positions: int) -> dict:
+        """Wait until the consumer is ready, with this many rows and at least these positions."""
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             if self.process.poll() is not None:
                 raise RuntimeError(self.process.communicate()[1])
             ready = self.directory / "consumer-ready.json"
-            if ready.exists() and len((state := self.state())["rows"]) >= rows:
-                return state
+            if ready.exists():
+                state = self.state()
+                if len(state["rows"]) >= rows and all(
+                        state["next_offsets"][kind] >= position for kind, position in positions.items()):
+                    return state
             time.sleep(0.1)
         raise TimeoutError(f"Consumer did not store {rows} rows")
+
+
+@contextmanager
+def disposable_topics(servers: str, *runs: Run):
+    """Create every topic of these runs, then stop their consumers and delete the topics."""
+    admin = AdminClient({"bootstrap.servers": servers})
+    names = [name for run in runs for name in run.topics.values()]
+    for created in admin.create_topics([NewTopic(name, 1, 1) for name in names]).values():
+        created.result()
+    try:
+        yield
+    finally:
+        for run in runs:
+            run.kill()
+        for deleted in admin.delete_topics(names).values():
+            deleted.result()
+
+
+def save_evidence(output: Path, comparisons: dict, details: dict, **files) -> bool:
+    """Write expected and actual values, with one JSON file for each extra item."""
+    checks = {name: {"expected": expected, "actual": actual, "passed": expected == actual}
+              for name, (expected, actual) in comparisons.items()}
+    passed = all(check["passed"] for check in checks.values())
+    report = {"created_at": datetime.now(UTC).isoformat(timespec="seconds"), **details,
+              "checks": checks, "passed": passed}
+    output.mkdir(parents=True)
+    for name, value in {"checks": report, **files}.items():
+        (output / f"{name}.json").write_text(
+            json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for name, check in checks.items():
+        print("PASS" if check["passed"] else "FAIL", name)
+    return passed
 
 
 def verify(servers: str, output: Path) -> bool:
     if output.exists():
         raise FileExistsError(f"Evidence is never overwritten: {output}")
-    admin = AdminClient({"bootstrap.servers": servers})
     with TemporaryDirectory() as directory:
         interrupted, clean = Run(servers, Path(directory)), Run(servers, Path(directory))
-        names = [*interrupted.topics.values(), *clean.topics.values()]
-        for created in admin.create_topics([NewTopic(name, 1, 1) for name in names]).values():
-            created.result()
-        try:
+        with disposable_topics(servers, interrupted, clean):
             transcript = {}
             interrupted.start()
             transcript["1 started, nothing sent"] = interrupted.wait(0)
@@ -133,11 +164,6 @@ def verify(servers: str, output: Path) -> bool:
             transcript["7 second run, no interruption"] = clean.wait(5)
             clean.kill()
             transcript["8 first run after the second"] = interrupted.state()
-        finally:
-            interrupted.kill()
-            clean.kill()
-            for deleted in admin.delete_topics(names).values():
-                deleted.result()
 
     states = list(transcript.values())
     comparisons = {
@@ -156,35 +182,22 @@ def verify(servers: str, output: Path) -> bool:
         "malformed_message_changes_nothing": (states[4], states[5]),
         "second_run_does_not_change_first": (states[5], states[7]),
     }
-    checks = {name: {"expected": expected, "actual": actual, "passed": expected == actual}
-              for name, (expected, actual) in comparisons.items()}
-    passed = all(check["passed"] for check in checks.values())
-    report = {
+    passed = save_evidence(output, comparisons, {
         "ticket": "SHOPIL-63",
-        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "command": "uv run --project data_access --locked python -m data_access.verify_consumer"
                    " --bootstrap-servers SERVERS --output OUTPUT",
         "inputs": {"first": FIRST, "while_down": WHILE_DOWN, "malformed": BAD},
         "limitations": [
             "Kafka and the consumer process are real. The messages are hand-written, not Flink output.",
             "The failed write is simulated with a SQLite trigger.",
-            "A repeated result stops the consumer. SHOPIL-64 adds replay handling.",
         ],
-        "checks": checks,
-        "passed": passed,
-    }
-    output.mkdir(parents=True)
+    }, transcript=transcript)
     (output / "schema.sql").write_text(SCHEMA.lstrip(), encoding="utf-8")
-    for name, value in (("checks", report), ("transcript", transcript)):
-        (output / f"{name}.json").write_text(
-            json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    for name, check in checks.items():
-        print("PASS" if check["passed"] else "FAIL", name)
     return passed
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(verify=verify, description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--bootstrap-servers", required=True, help="A disposable Kafka broker")
     parser.add_argument("--output", type=Path, required=True, help="New directory, such as Output/RUN_ID")
     args = parser.parse_args()

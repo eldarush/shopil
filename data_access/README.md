@@ -80,11 +80,19 @@ Beside the manifest it creates `results.sqlite3`, and `consumer-ready.json` once
 topic is positioned. Each result and its next Kafka offset are saved in one transaction,
 so a restart continues from SQLite and never from Kafka's own committed offsets.
 
-A malformed result, an unknown topic or a repeated result stops the command with its
-topic and offset. The saved position does not move.
+A malformed result or an unknown topic stops the command with its topic and offset. The
+saved position does not move.
 
-To repeat the interruption checks, use a disposable Kafka broker and a new directory:
+Kafka can deliver the same result again at a new offset. An identical repeat keeps the
+first row and only moves the position. A different result for the same run, type, window
+and product stops the command, keeps the first row, and saves both versions with their
+offsets in `conflicts`. This protects results. Repeated source events such as `s002` are
+removed earlier, by `event_id`, in Flink SQL.
+
+To repeat the interruption and replay checks, use a disposable Kafka broker and a new
+directory for each:
 
 ```text
 uv run --project data_access --locked python -m data_access.verify_consumer --bootstrap-servers SERVERS --output Output/RUN_ID
+uv run --project data_access --locked python -m data_access.verify_replay --bootstrap-servers SERVERS --output Output/RUN_ID
 ```
