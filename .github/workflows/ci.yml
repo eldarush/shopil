@@ -33,6 +33,7 @@ jobs:
       - run: uv sync --project streaming --locked
       - run: uv run --locked python -m pytest -q
       - run: uv run --directory streaming --locked python -m pytest -q
+      - run: uv run --project data_access --locked python -m pytest -q data_access/tests
       - run: uv run --locked python -m integration.smoke
       - run: git clone https://github.com/paulavrahami/etl-course-demo.git runs/course
       - run: git -C runs/course checkout --detach 6788526695bbb20ac40f46a947413fff3545b86a
