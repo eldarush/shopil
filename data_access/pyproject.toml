@@ -3,7 +3,7 @@ name = "shopil-data-access"
 version = "0.1.0"
 description = "ShopIL historical context and evidence capture"
 requires-python = ">=3.13.12,<3.14"
-dependencies = ["duckdb==1.5.6"]
+dependencies = ["confluent-kafka>=2.12,<3", "duckdb==1.5.6", "pydantic>=2.11,<3"]
 
 [dependency-groups]
 dev = ["pytest>=8.3,<9"]

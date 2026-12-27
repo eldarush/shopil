@@ -68,3 +68,23 @@ warehouse with the Assignment 1 batch evidence and save the result in a new dire
 uv run --project data_access --locked python -m pytest -q data_access/tests
 uv run --project data_access --locked python -m data_access.verify_history --warehouse WAREHOUSE --batch-evidence A1_COMPARISON_JSON --output Output/RUN_ID
 ```
+
+## Store Flink results
+
+```text
+uv run --project data_access --locked python -m data_access.evidence_cli consume --manifest M
+```
+
+The command reads the four result topics named in the manifest and runs until Ctrl+C.
+Beside the manifest it creates `results.sqlite3`, and `consumer-ready.json` once every
+topic is positioned. Each result and its next Kafka offset are saved in one transaction,
+so a restart continues from SQLite and never from Kafka's own committed offsets.
+
+A malformed result, an unknown topic or a repeated result stops the command with its
+topic and offset. The saved position does not move.
+
+To repeat the interruption checks, use a disposable Kafka broker and a new directory:
+
+```text
+uv run --project data_access --locked python -m data_access.verify_consumer --bootstrap-servers SERVERS --output Output/RUN_ID
+```
