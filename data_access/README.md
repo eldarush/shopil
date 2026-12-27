@@ -96,3 +96,20 @@ directory for each:
 uv run --project data_access --locked python -m data_access.verify_consumer --bootstrap-servers SERVERS --output Output/RUN_ID
 uv run --project data_access --locked python -m data_access.verify_replay --bootstrap-servers SERVERS --output Output/RUN_ID
 ```
+
+## Report what is missing
+
+`data_access.availability` builds the citable records for one question from the saved
+results. It never reads the reference checks file.
+
+- `read_final_rows` returns the results whose whole window is inside the UTC range, each
+  with an `evidence_id` that stays the same in every snapshot.
+- `build_availability` compares them with every requested product and window. A missing
+  metric row becomes `no_final_result` with no number, never zero. It can mean an open
+  window or a product without events. Missing ranks and alerts are normal and not listed.
+- `build_history_records` keeps paid ILS from the mart separate from stream agorot, with
+  the dates covered by orders and by reviews.
+- `report_sources` returns the IDs that the window gap report must cite, or `None` until
+  every phase C result, the phase B receipt and all late source events are present. It
+  learns what to wait for from the published `results/<phase>.json` files. Evidence from
+  another run raises `ValueError`.
