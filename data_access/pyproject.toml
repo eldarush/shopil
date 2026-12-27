@@ -1,0 +1,13 @@
+[project]
+name = "shopil-data-access"
+version = "0.1.0"
+description = "ShopIL historical context and evidence capture"
+requires-python = ">=3.13.12,<3.14"
+dependencies = ["duckdb==1.5.6"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<9"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".."]

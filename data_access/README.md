@@ -52,3 +52,19 @@ midnights, matching the course fixture. The materialized product mart is
 full-history and carries its own observed coverage. Keep its totals separate
 from the date-filtered paid-order totals. Amounts are serialized as exact ILS
 decimal strings.
+
+## Map stream products to history
+
+`read_product_history(warehouse, product_ids)` in `data_access.history` returns one
+full-history mart row per requested product, including its category. A missing or
+duplicate product raises `ValueError`. `read_history_manifest(warehouse)` reports the
+covered dates as half-open ranges and a `history_version` hashed from the rows, so
+rebuilding unchanged data keeps the same version.
+
+This project has its own lock. From the repository root, run its tests, then compare a
+warehouse with the Assignment 1 batch evidence and save the result in a new directory:
+
+```text
+uv run --project data_access --locked python -m pytest -q data_access/tests
+uv run --project data_access --locked python -m data_access.verify_history --warehouse WAREHOUSE --batch-evidence A1_COMPARISON_JSON --output Output/RUN_ID
+```
