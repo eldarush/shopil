@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "purpose": "נתוני הוראה מדומים בהשראת אירועי Wikimedia",
+  "time_zone": "UTC",
+  "source_partitions": 1,
+  "watermark_delay_seconds": 5,
+  "window_seconds": 60,
+  "filter": "bot = FALSE",
+  "phase_order": [
+    "A",
+    "B",
+    "LATE",
+    "C"
+  ],
+  "late_condition": "Send LATE only after confirming completed first-window output from phase B",
+  "note": "e12 belongs to the next still-open window and has no final output in this exercise. e05 is out of order by two seconds but before window closure."
+}

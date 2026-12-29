@@ -1,2 +1,4 @@
 # Preserve the bytes verified by course_inputs/course-manifest.json.
 course_inputs/** -text whitespace=cr-at-eol
+# Preserve the bytes verified by flink/course-manifest.json.
+flink/course_reference/** -text whitespace=cr-at-eol

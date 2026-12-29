@@ -1,0 +1,4 @@
+# Only the Dockerfile is needed: the connector is fetched from Maven Central.
+# Keep notebooks, Output evidence, Cloud settings and credentials out of build context.
+**
+!Dockerfile.flink
