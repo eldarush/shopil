@@ -85,16 +85,22 @@ def read_sink(lab, count, timeout=40):
 
 
 @pytest.fixture(scope="module")
-def flink(request, tmp_path_factory):
-    """A run that holds the events in the test module's EVENTS file."""
+def lab(tmp_path_factory):
+    """A new run with empty Kafka topics."""
     try:
         requests.get("http://127.0.0.1:18083/v1/info", timeout=2)
     except requests.ConnectionError:
         pytest.skip("Flink is not running. See flink/README.md")
     lab = open_lab(tmp_path_factory.mktemp("flink"))
     try:
-        send(lab, (FIXTURES / request.module.EVENTS).read_bytes().splitlines())
-        create_events(lab)
         yield lab
     finally:
         lab.cleanup()
+
+
+@pytest.fixture(scope="module")
+def flink(request, lab):
+    """A run that holds the events in the test module's EVENTS file."""
+    send(lab, (FIXTURES / request.module.EVENTS).read_bytes().splitlines())
+    create_events(lab)
+    return lab

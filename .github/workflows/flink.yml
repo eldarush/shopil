@@ -3,12 +3,14 @@ on:
   pull_request:
     paths:
       - 'flink/**'
+      - 'input/**'
       - '.gitattributes'
       - '.github/workflows/flink.yml'
   push:
     branches: [master]
     paths:
       - 'flink/**'
+      - 'input/**'
       - '.gitattributes'
 permissions:
   contents: read

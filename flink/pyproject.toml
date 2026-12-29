@@ -13,4 +13,4 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["course_reference/flink_workshop"]
+pythonpath = ["src", "course_reference/flink_workshop"]

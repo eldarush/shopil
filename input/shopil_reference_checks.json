@@ -1,0 +1,831 @@
+{
+  "dataset_id": "shopil_flink_assignment2_v1",
+  "reference_status_he": "מפתח בדיקה שחושב מראש; אין להציגו כפלט של הרצת Flink. התוצאות אומתו מול חישוב אריתמטי עצמאי. יש להשוות לתוצאות אמת מההרצה.",
+  "delivery_counts": {
+    "kafka_deliveries": 25,
+    "unique_event_ids": 24,
+    "duplicate_deliveries": 1,
+    "invalid_unique_reviews": 2,
+    "valid_unique_events": 22,
+    "valid_unique_orders": 12,
+    "valid_unique_reviews": 10
+  },
+  "revenue_checks_cents": {
+    "all_valid_unique_orders": 43100,
+    "closed_minute_windows": 42000,
+    "closed_five_minute_windows": 43000,
+    "late_order_added_only_to_five_minute_window": 1000,
+    "future_order_in_open_windows": 100,
+    "extra_revenue_if_duplicate_not_removed": 8000
+  },
+  "final_counts": {
+    "minute_windows": 9,
+    "five_minute_windows": 4,
+    "top2_rows": 5,
+    "alerts": 1
+  },
+  "expected_minute_windows": [
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "product_id": 5,
+      "order_count": 1,
+      "order_amount_cents": 10000,
+      "review_count": 5,
+      "negative_review_count": 4,
+      "avg_rating": 2.2,
+      "negative_review_pct": 80.0
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "product_id": 6,
+      "order_count": 2,
+      "order_amount_cents": 10000,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "product_id": 7,
+      "order_count": 1,
+      "order_amount_cents": 6000,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "product_id": 8,
+      "order_count": 0,
+      "order_amount_cents": 0,
+      "review_count": 1,
+      "negative_review_count": 0,
+      "avg_rating": 3.0,
+      "negative_review_pct": 0.0
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:01:00.000Z",
+      "window_end": "2026-01-15T10:02:00.000Z",
+      "product_id": 5,
+      "order_count": 1,
+      "order_amount_cents": 1000,
+      "review_count": 1,
+      "negative_review_count": 1,
+      "avg_rating": 2.0,
+      "negative_review_pct": 100.0
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:01:00.000Z",
+      "window_end": "2026-01-15T10:02:00.000Z",
+      "product_id": 6,
+      "order_count": 1,
+      "order_amount_cents": 3000,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:01:00.000Z",
+      "window_end": "2026-01-15T10:02:00.000Z",
+      "product_id": 7,
+      "order_count": 3,
+      "order_amount_cents": 5000,
+      "review_count": 1,
+      "negative_review_count": 1,
+      "avg_rating": 1.0,
+      "negative_review_pct": 100.0
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:01:00.000Z",
+      "window_end": "2026-01-15T10:02:00.000Z",
+      "product_id": 8,
+      "order_count": 0,
+      "order_amount_cents": 0,
+      "review_count": 1,
+      "negative_review_count": 0,
+      "avg_rating": 5.0,
+      "negative_review_pct": 0.0
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:02:00.000Z",
+      "window_end": "2026-01-15T10:03:00.000Z",
+      "product_id": 6,
+      "order_count": 1,
+      "order_amount_cents": 7000,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null
+    }
+  ],
+  "expected_five_minute_windows": [
+    {
+      "window_size_seconds": 300,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:05:00.000Z",
+      "product_id": 5,
+      "order_count": 2,
+      "order_amount_cents": 11000,
+      "review_count": 7,
+      "negative_review_count": 6,
+      "avg_rating": 2.0,
+      "negative_review_pct": 85.71
+    },
+    {
+      "window_size_seconds": 300,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:05:00.000Z",
+      "product_id": 6,
+      "order_count": 4,
+      "order_amount_cents": 20000,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null
+    },
+    {
+      "window_size_seconds": 300,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:05:00.000Z",
+      "product_id": 7,
+      "order_count": 5,
+      "order_amount_cents": 12000,
+      "review_count": 1,
+      "negative_review_count": 1,
+      "avg_rating": 1.0,
+      "negative_review_pct": 100.0
+    },
+    {
+      "window_size_seconds": 300,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:05:00.000Z",
+      "product_id": 8,
+      "order_count": 0,
+      "order_amount_cents": 0,
+      "review_count": 2,
+      "negative_review_count": 0,
+      "avg_rating": 4.0,
+      "negative_review_pct": 0.0
+    }
+  ],
+  "expected_top2": [
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "product_id": 5,
+      "order_count": 1,
+      "order_amount_cents": 10000,
+      "review_count": 5,
+      "negative_review_count": 4,
+      "avg_rating": 2.2,
+      "negative_review_pct": 80.0,
+      "rank": 1
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "product_id": 6,
+      "order_count": 2,
+      "order_amount_cents": 10000,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null,
+      "rank": 2
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:01:00.000Z",
+      "window_end": "2026-01-15T10:02:00.000Z",
+      "product_id": 7,
+      "order_count": 3,
+      "order_amount_cents": 5000,
+      "review_count": 1,
+      "negative_review_count": 1,
+      "avg_rating": 1.0,
+      "negative_review_pct": 100.0,
+      "rank": 1
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:01:00.000Z",
+      "window_end": "2026-01-15T10:02:00.000Z",
+      "product_id": 6,
+      "order_count": 1,
+      "order_amount_cents": 3000,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null,
+      "rank": 2
+    },
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:02:00.000Z",
+      "window_end": "2026-01-15T10:03:00.000Z",
+      "product_id": 6,
+      "order_count": 1,
+      "order_amount_cents": 7000,
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null,
+      "rank": 1
+    }
+  ],
+  "expected_alerts": [
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:00:00.000Z",
+      "window_end": "2026-01-15T10:01:00.000Z",
+      "product_id": 5,
+      "order_count": 1,
+      "order_amount_cents": 10000,
+      "review_count": 5,
+      "negative_review_count": 4,
+      "avg_rating": 2.2,
+      "negative_review_pct": 80.0,
+      "alert_type": "negative_reviews",
+      "negative_review_threshold": 3
+    }
+  ],
+  "expected_by_phase": {
+    "A": {
+      "source_delivery_count": 15,
+      "source_partition": 0,
+      "source_next_offset": 15,
+      "max_source_event_time": "2026-01-15T10:01:04.000Z",
+      "derived_watermark_target": "2026-01-15T10:00:59.000Z",
+      "minute_windows_count": 0,
+      "five_minute_windows_count": 0,
+      "top2_count": 0,
+      "alerts_count": 0,
+      "minute_windows": [],
+      "five_minute_windows": [],
+      "top2": [],
+      "alerts": []
+    },
+    "B": {
+      "source_delivery_count": 16,
+      "source_partition": 0,
+      "source_next_offset": 16,
+      "max_source_event_time": "2026-01-15T10:01:06.000Z",
+      "derived_watermark_target": "2026-01-15T10:01:01.000Z",
+      "minute_windows_count": 4,
+      "five_minute_windows_count": 0,
+      "top2_count": 2,
+      "alerts_count": 1,
+      "minute_windows": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 6,
+          "order_count": 2,
+          "order_amount_cents": 10000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 7,
+          "order_count": 1,
+          "order_amount_cents": 6000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 8,
+          "order_count": 0,
+          "order_amount_cents": 0,
+          "review_count": 1,
+          "negative_review_count": 0,
+          "avg_rating": 3.0,
+          "negative_review_pct": 0.0
+        }
+      ],
+      "five_minute_windows": [],
+      "top2": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0,
+          "rank": 1
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 6,
+          "order_count": 2,
+          "order_amount_cents": 10000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null,
+          "rank": 2
+        }
+      ],
+      "alerts": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0,
+          "alert_type": "negative_reviews",
+          "negative_review_threshold": 3
+        }
+      ]
+    },
+    "LATE": {
+      "source_delivery_count": 18,
+      "source_partition": 0,
+      "source_next_offset": 18,
+      "max_source_event_time": "2026-01-15T10:01:06.000Z",
+      "derived_watermark_target": "2026-01-15T10:01:01.000Z",
+      "minute_windows_count": 4,
+      "five_minute_windows_count": 0,
+      "top2_count": 2,
+      "alerts_count": 1,
+      "minute_windows": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 6,
+          "order_count": 2,
+          "order_amount_cents": 10000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 7,
+          "order_count": 1,
+          "order_amount_cents": 6000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 8,
+          "order_count": 0,
+          "order_amount_cents": 0,
+          "review_count": 1,
+          "negative_review_count": 0,
+          "avg_rating": 3.0,
+          "negative_review_pct": 0.0
+        }
+      ],
+      "five_minute_windows": [],
+      "top2": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0,
+          "rank": 1
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 6,
+          "order_count": 2,
+          "order_amount_cents": 10000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null,
+          "rank": 2
+        }
+      ],
+      "alerts": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0,
+          "alert_type": "negative_reviews",
+          "negative_review_threshold": 3
+        }
+      ]
+    },
+    "C": {
+      "source_delivery_count": 25,
+      "source_partition": 0,
+      "source_next_offset": 25,
+      "max_source_event_time": "2026-01-15T10:05:06.000Z",
+      "derived_watermark_target": "2026-01-15T10:05:01.000Z",
+      "minute_windows_count": 9,
+      "five_minute_windows_count": 4,
+      "top2_count": 5,
+      "alerts_count": 1,
+      "minute_windows": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 6,
+          "order_count": 2,
+          "order_amount_cents": 10000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 7,
+          "order_count": 1,
+          "order_amount_cents": 6000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 8,
+          "order_count": 0,
+          "order_amount_cents": 0,
+          "review_count": 1,
+          "negative_review_count": 0,
+          "avg_rating": 3.0,
+          "negative_review_pct": 0.0
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:01:00.000Z",
+          "window_end": "2026-01-15T10:02:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 1000,
+          "review_count": 1,
+          "negative_review_count": 1,
+          "avg_rating": 2.0,
+          "negative_review_pct": 100.0
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:01:00.000Z",
+          "window_end": "2026-01-15T10:02:00.000Z",
+          "product_id": 6,
+          "order_count": 1,
+          "order_amount_cents": 3000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:01:00.000Z",
+          "window_end": "2026-01-15T10:02:00.000Z",
+          "product_id": 7,
+          "order_count": 3,
+          "order_amount_cents": 5000,
+          "review_count": 1,
+          "negative_review_count": 1,
+          "avg_rating": 1.0,
+          "negative_review_pct": 100.0
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:01:00.000Z",
+          "window_end": "2026-01-15T10:02:00.000Z",
+          "product_id": 8,
+          "order_count": 0,
+          "order_amount_cents": 0,
+          "review_count": 1,
+          "negative_review_count": 0,
+          "avg_rating": 5.0,
+          "negative_review_pct": 0.0
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:02:00.000Z",
+          "window_end": "2026-01-15T10:03:00.000Z",
+          "product_id": 6,
+          "order_count": 1,
+          "order_amount_cents": 7000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        }
+      ],
+      "five_minute_windows": [
+        {
+          "window_size_seconds": 300,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:05:00.000Z",
+          "product_id": 5,
+          "order_count": 2,
+          "order_amount_cents": 11000,
+          "review_count": 7,
+          "negative_review_count": 6,
+          "avg_rating": 2.0,
+          "negative_review_pct": 85.71
+        },
+        {
+          "window_size_seconds": 300,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:05:00.000Z",
+          "product_id": 6,
+          "order_count": 4,
+          "order_amount_cents": 20000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null
+        },
+        {
+          "window_size_seconds": 300,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:05:00.000Z",
+          "product_id": 7,
+          "order_count": 5,
+          "order_amount_cents": 12000,
+          "review_count": 1,
+          "negative_review_count": 1,
+          "avg_rating": 1.0,
+          "negative_review_pct": 100.0
+        },
+        {
+          "window_size_seconds": 300,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:05:00.000Z",
+          "product_id": 8,
+          "order_count": 0,
+          "order_amount_cents": 0,
+          "review_count": 2,
+          "negative_review_count": 0,
+          "avg_rating": 4.0,
+          "negative_review_pct": 0.0
+        }
+      ],
+      "top2": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0,
+          "rank": 1
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 6,
+          "order_count": 2,
+          "order_amount_cents": 10000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null,
+          "rank": 2
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:01:00.000Z",
+          "window_end": "2026-01-15T10:02:00.000Z",
+          "product_id": 7,
+          "order_count": 3,
+          "order_amount_cents": 5000,
+          "review_count": 1,
+          "negative_review_count": 1,
+          "avg_rating": 1.0,
+          "negative_review_pct": 100.0,
+          "rank": 1
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:01:00.000Z",
+          "window_end": "2026-01-15T10:02:00.000Z",
+          "product_id": 6,
+          "order_count": 1,
+          "order_amount_cents": 3000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null,
+          "rank": 2
+        },
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:02:00.000Z",
+          "window_end": "2026-01-15T10:03:00.000Z",
+          "product_id": 6,
+          "order_count": 1,
+          "order_amount_cents": 7000,
+          "review_count": 0,
+          "negative_review_count": 0,
+          "avg_rating": null,
+          "negative_review_pct": null,
+          "rank": 1
+        }
+      ],
+      "alerts": [
+        {
+          "window_size_seconds": 60,
+          "window_start": "2026-01-15T10:00:00.000Z",
+          "window_end": "2026-01-15T10:01:00.000Z",
+          "product_id": 5,
+          "order_count": 1,
+          "order_amount_cents": 10000,
+          "review_count": 5,
+          "negative_review_count": 4,
+          "avg_rating": 2.2,
+          "negative_review_pct": 80.0,
+          "alert_type": "negative_reviews",
+          "negative_review_threshold": 3
+        }
+      ]
+    }
+  },
+  "boundary_and_quality_checks": {
+    "out_of_order_but_included": {
+      "event_id": "s006",
+      "arrives_after": "s005",
+      "event_time_difference_seconds": -1
+    },
+    "exact_boundary": {
+      "event_id": "s013",
+      "event_time": "2026-01-15T10:01:00.000Z",
+      "belongs_to_minute_start": "2026-01-15T10:01:00.000Z"
+    },
+    "third_negative_before_close": "s006",
+    "fourth_negative_before_close": "s007",
+    "first_minute_product5": {
+      "review_count": 5,
+      "negative_review_count": 4,
+      "rating_sum": 11,
+      "avg_rating": 2.2,
+      "negative_review_pct": 80.0
+    },
+    "five_minute_product5": {
+      "review_count": 7,
+      "negative_review_count": 6,
+      "rating_sum": 14,
+      "avg_rating": 2.0,
+      "negative_review_pct": 85.71
+    },
+    "review_only_product8": {
+      "first_minute_review_count": 1,
+      "five_minute_review_count": 2,
+      "five_minute_avg_rating": 4.0,
+      "order_count": 0,
+      "order_amount_cents": 0
+    },
+    "orders_only_product6": {
+      "review_count": 0,
+      "negative_review_count": 0,
+      "avg_rating": null,
+      "negative_review_pct": null
+    },
+    "late_for_one_minute_only": [
+      "s016",
+      "s017"
+    ],
+    "excluded_by_business_filters": [
+      "s011",
+      "s012"
+    ],
+    "duplicate_delivery_ignored_by_sql": 11
+  },
+  "expected_open_windows_at_end": [
+    {
+      "window_size_seconds": 60,
+      "window_start": "2026-01-15T10:05:00.000Z",
+      "window_end": "2026-01-15T10:06:00.000Z",
+      "product_id": 5,
+      "event_id": "s024",
+      "order_amount_cents": 100,
+      "expected_final_result_published": false
+    },
+    {
+      "window_size_seconds": 300,
+      "window_start": "2026-01-15T10:05:00.000Z",
+      "window_end": "2026-01-15T10:10:00.000Z",
+      "product_id": 5,
+      "event_id": "s024",
+      "order_amount_cents": 100,
+      "expected_final_result_published": false
+    }
+  ],
+  "comparison_rules": {
+    "compare_by_keys": true,
+    "do_not_compare_kafka_arrival_order_of_results": true,
+    "exact_integer_metrics": true,
+    "rounded_decimal_places": 2,
+    "null_is_not_zero": true,
+    "at_least_once_note_he": "המספרים מתייחסים לתוצאות לוגיות לפי מפתח. חזרות זהות של שורת פלט עקב at-least-once אינן התראה עסקית נוספת. מפתח סוג התוצאה חייב להבחין בין מדדים, דירוג והתראות."
+  }
+}

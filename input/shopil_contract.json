@@ -1,0 +1,183 @@
+{
+  "dataset_id": "shopil_flink_assignment2_v1",
+  "description_he": "נתוני הוראה סינתטיים בלבד לפרויקט ShopIL. הקובץ אינו נתון אמת של חנות.",
+  "csv_file": "shopil_events.csv",
+  "encoding": "UTF-8",
+  "csv_columns": [
+    "send_order",
+    "phase",
+    "event_id",
+    "kind",
+    "event_time",
+    "product_id",
+    "amount_cents",
+    "rating",
+    "text"
+  ],
+  "teaching_only_columns": [
+    "send_order",
+    "phase"
+  ],
+  "kafka_payload_columns": [
+    "event_id",
+    "kind",
+    "event_time",
+    "product_id",
+    "amount_cents",
+    "rating",
+    "text"
+  ],
+  "all_csv_rows_must_reach_kafka": true,
+  "producer_must_not_deduplicate_or_apply_business_review_filters": true,
+  "csv_null_rule_he": "תא מספרי ריק או שדה עסקי שאינו שייך לסוג האירוע מומר ל-null ב-JSON. שלושת הרווחים בשדה text של s012 נשמרים כמות שהם.",
+  "event_time": {
+    "csv_format": "YYYY-MM-DDTHH:mm:ss.SSSZ",
+    "timezone": "UTC",
+    "sql_wire_format_if_using_timestamp3": "YYYY-MM-DD HH:mm:ss.SSS",
+    "wire_conversion_he": "ממירים את חותמת הזמן המפורשת ל-UTC ומסדרים לפורמט שה-DDL דורש. זהו שינוי ייצוג בלבד. זמן רשומת Kafka עצמה יכול להישאר זמן השליחה הנוכחי.",
+    "fixed_date": "2026-01-15"
+  },
+  "kafka": {
+    "source_partitions": 1,
+    "flink_parallelism": 1,
+    "new_topics_per_experiment": true,
+    "source_records_in_send_order": true,
+    "sink_delivery_guarantee": "at-least-once",
+    "source_first_offset": 0,
+    "source_last_offset": 24
+  },
+  "sql_business_rules": {
+    "deduplication_key": "event_id",
+    "deduplication_policy": "keep-first by processing time",
+    "deduplication_scope_he": "ביטול כפילות עסקית ב-Flink SQL, לפני הצבירות. אין להסיר את הכפילות במפיק. בקלט הזה תוכן שתי ההודעות בעלות s002 זהה.",
+    "known_products": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "order_validity_he": "kind=order, amount_cents מספר שלם שאינו שלילי. rating ו-text אינם שדות חובה להזמנה.",
+    "review_validity_he": "kind=review, rating בטווח 1 עד 5, ו-text אינו null ואינו ריק אחרי trim. amount_cents אינו שדה חובה לביקורת.",
+    "negative_review_max_rating": 2,
+    "filtering_location_he": "s011 ו-s012 הן הודעות בעלות מבנה וסוגי נתונים תקינים. שתיהן נשלחות ל-Kafka, ומסוננות בכללי הביקורות ב-Flink SQL; הן אינן דוגמאות לכשל פענוח JSON.",
+    "single_source_no_raw_join_he": "הזמנות וביקורות נצברות מתוך אותו זרם באמצעות צבירות מותנות. אין להכפיל אירועים באמצעות חיבור גולמי בין הזמנות לביקורות."
+  },
+  "windows": {
+    "type": "TUMBLE",
+    "sizes_seconds": [
+      60,
+      300
+    ],
+    "interval_convention": "[start,end)",
+    "watermark_delay_seconds": 5,
+    "five_minute_computation": "directly from valid deduplicated source events",
+    "no_sum_of_closed_minutes_for_five_minutes": true,
+    "allowed_lateness_or_grace_not_configured": true,
+    "no_forced_end_of_input_finalization": true,
+    "watermark_target_note_he": "ערכי Watermark בקובץ הציפיות הם יעדים מחושבים לפי זמן המקור המרבי פחות 5 שניות; הם אינם תחליף למדד שנמדד מהריצה. שליחת LATE מותנית בכך שתוצאות הדקה הראשונה כבר נצפו בפועל."
+  },
+  "metrics": {
+    "order_count": "count of unique valid order events",
+    "order_amount_cents": "sum of amount_cents for unique valid order events",
+    "review_count": "count of unique valid review events",
+    "negative_review_count": "count of valid reviews with rating <= 2",
+    "avg_rating": "rating sum / review_count; null if review_count=0",
+    "negative_review_pct": "100 * negative_review_count / review_count; null if review_count=0",
+    "reference_rounding_decimal_places": 2,
+    "missing_review_measures_are_null": true,
+    "orders_only_product": 6,
+    "reviews_only_product": 8
+  },
+  "top2": {
+    "window_size_seconds": 60,
+    "eligible_products": "order_count > 0",
+    "ordering": [
+      {
+        "field": "order_amount_cents",
+        "direction": "DESC"
+      },
+      {
+        "field": "product_id",
+        "direction": "ASC"
+      }
+    ],
+    "maximum_rows_per_window": 2,
+    "do_not_pad_missing_rank": true
+  },
+  "alerts": {
+    "window_size_seconds": 60,
+    "condition": "negative_review_count >= 3",
+    "emit_only_from_closed_window": true,
+    "logical_key": [
+      "window_start",
+      "window_end",
+      "product_id"
+    ],
+    "expected_count": 1,
+    "no_immediate_alert_on_third_review": true
+  },
+  "phase_protocol": [
+    {
+      "phase": "A",
+      "send_orders": [
+        1,
+        15
+      ],
+      "source_count_after_phase": 15,
+      "action_he": "שלחו לפי הסדר. אמתו שהמקור נצרך, אך עדיין אין תוצאת חלון סגור. אין לשלוח B לפני בדיקת A."
+    },
+    {
+      "phase": "B",
+      "send_orders": [
+        16,
+        16
+      ],
+      "source_count_after_phase": 16,
+      "action_he": "המתינו לפלט בפועל: ארבע שורות מדדי מוצר לדקה הראשונה, שתי שורות Top-2 והתראה אחת. אמתו לפי מפתחות. רק אז שולחים LATE."
+    },
+    {
+      "phase": "LATE",
+      "send_orders": [
+        17,
+        18
+      ],
+      "source_count_after_phase": 18,
+      "action_he": "הוכיחו ששתי ההודעות נמצאות במקור ונצרכו. אמתו שמדדי הדקה הראשונה, הדירוג וההתראה לא השתנו. חלון חמש הדקות עדיין פתוח."
+    },
+    {
+      "phase": "C",
+      "send_orders": [
+        19,
+        25
+      ],
+      "source_count_after_phase": 25,
+      "action_he": "שלחו בסדר הקובץ. המתינו לכל תשע שורות הדקה ולארבע שורות חמש הדקות, ואמתו את מלוא הפלט. s024 משאיר חלונות עתידיים פתוחים."
+    }
+  ],
+  "duplicate": {
+    "event_id": "s002",
+    "first_send_order": 2,
+    "duplicate_send_order": 11,
+    "payload_identical": true,
+    "order_amount_cents": 8000
+  },
+  "invalid_business_reviews": [
+    {
+      "event_id": "s011",
+      "send_order": 12,
+      "reason": "rating=6"
+    },
+    {
+      "event_id": "s012",
+      "send_order": 13,
+      "reason": "trim(text) is empty; original text contains exactly three spaces"
+    }
+  ],
+  "late_after_observed_first_minute_close": [
+    "s016",
+    "s017"
+  ],
+  "offset_note_he": "מספרי המיקום מניחים topic חדש, partition אחת ושליחה אחת של כל שורת CSV. offset הוא מיקום במקור, ואינו event_id ואינו מזהה checkpoint. source_next_offset הוא המיקום הבא אחרי כל שלב.",
+  "watermark_source_scope_he": "ה-Watermark מקורו בחותמות הזמן שנקראו במקור. סינון עסקי בהמשך אינו הופך את כלל המנוע לכלל זמן המתקדם רק לפי אירועים שהתקבלו בצבירה. בקלט הזה השורות הפסולות אינן מקדמות את הזמן המרבי.",
+  "reference_file": "shopil_reference_checks.json"
+}

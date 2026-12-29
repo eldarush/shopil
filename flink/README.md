@@ -1,5 +1,17 @@
 # ShopIL Flink SQL
 
+## Sending the events
+
+`src/shopil_flink/producer.py` sends the 25 rows of `input/shopil_events.csv` to Kafka, in four phases: A (15), B (1), LATE (2) and C (7). The files in `input/` are the assignment's own, unchanged.
+
+- Everything is sent, also the repeated `s002`, the rating of 6 (`s011`) and the blank text (`s012`). Removing them is the job of the SQL below.
+- Rows go out in `send_order`, not by event time, because late events are part of the exercise.
+- Only the format changes: SQL timestamps, real numbers, and `null` for an empty cell. `phase` and `send_order` are not sent.
+- `send_phase` returns Kafka's receipt for every message. If one is missing it raises an error, and the run must start over: sending the phase again would repeat events. It does not check the order of the phases.
+- `input/shopil_reference_checks.json` holds the expected results. It is only for checks, never for the producer or the agents.
+
+## SQL
+
 Kafka events are cleaned by two views. Four results are calculated from them, each with its own insert:
 
 | File | View | What it does |
