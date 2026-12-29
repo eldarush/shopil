@@ -56,9 +56,14 @@ def query(lab, sql, timeout=60):
     raise TimeoutError(sql)
 
 
-def create_table(lab, name, topic):
-    ddl = (FIXTURES / name).read_text(encoding="utf-8")
-    query(lab, ddl.format(topic=lab.state[topic], bootstrap=lab.internal_bootstrap))
+def create_table(lab, fixture, topic, **values):
+    ddl = (FIXTURES / fixture).read_text(encoding="utf-8")
+    query(lab, ddl.format(topic=lab.state[topic], bootstrap=lab.internal_bootstrap, **values))
+
+
+def create_sink(lab, name, extra=""):
+    """All test sinks share one topic. `extra` holds the columns after the six metrics."""
+    create_table(lab, "sink.sql", "sink_topic", name=name, extra=extra)
 
 
 def run_files(lab, *names):

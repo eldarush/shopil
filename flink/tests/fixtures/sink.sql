@@ -1,5 +1,5 @@
 -- Test sink with the column order of the shared interface.
-CREATE TEMPORARY TABLE sink_metrics_1m (
+CREATE TEMPORARY TABLE {name} (
   window_start TIMESTAMP(3),
   window_end TIMESTAMP(3),
   window_size_seconds INT,
@@ -9,7 +9,7 @@ CREATE TEMPORARY TABLE sink_metrics_1m (
   review_count BIGINT,
   negative_review_count BIGINT,
   avg_rating DECIMAL(10, 6),
-  negative_review_pct DECIMAL(10, 6)
+  negative_review_pct DECIMAL(10, 6){extra}
 ) WITH (
   'connector' = 'kafka',
   'topic' = '{topic}',

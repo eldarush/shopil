@@ -1,0 +1,11 @@
+{"event_id": "e00", "kind": "order", "event_time": "2026-01-15 10:00:00.000", "product_id": 1, "amount_cents": 100, "rating": null, "text": null}
+{"event_id": "e01", "kind": "review", "event_time": "2026-01-15 10:00:20.000", "product_id": 1, "amount_cents": null, "rating": 1, "text": "text"}
+{"event_id": "e02", "kind": "review", "event_time": "2026-01-15 10:00:21.000", "product_id": 1, "amount_cents": null, "rating": 1, "text": "text"}
+{"event_id": "e03", "kind": "review", "event_time": "2026-01-15 10:00:22.000", "product_id": 1, "amount_cents": null, "rating": 1, "text": "text"}
+{"event_id": "e04", "kind": "order", "event_time": "2026-01-15 10:00:30.000", "product_id": 2, "amount_cents": 50, "rating": null, "text": null}
+{"event_id": "e05", "kind": "review", "event_time": "2026-01-15 10:01:00.000", "product_id": 1, "amount_cents": null, "rating": 5, "text": "text"}
+{"event_id": "e06", "kind": "order", "event_time": "2026-01-15 10:01:06.000", "product_id": 1, "amount_cents": 10, "rating": null, "text": null}
+{"event_id": "e07", "kind": "review", "event_time": "2026-01-15 10:00:40.000", "product_id": 1, "amount_cents": null, "rating": 2, "text": "text"}
+{"event_id": "e08", "kind": "order", "event_time": "2026-01-15 10:00:41.000", "product_id": 1, "amount_cents": 1000, "rating": null, "text": null}
+{"event_id": "e09", "kind": "order", "event_time": "2026-01-15 10:04:59.999", "product_id": 1, "amount_cents": 1, "rating": null, "text": null}
+{"event_id": "e10", "kind": "order", "event_time": "2026-01-15 10:05:00.000", "product_id": 1, "amount_cents": 7, "rating": null, "text": null}

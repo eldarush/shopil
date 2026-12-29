@@ -1,15 +1,19 @@
 # ShopIL Flink SQL
 
-Kafka events are cleaned by two views, and then summed per minute:
+Kafka events are cleaned by two views. Four results are calculated from them, each with its own insert:
 
 | File | View | What it does |
 | --- | --- | --- |
 | `sql/01_valid_events.sql` | `valid_events` | Keeps orders with `amount_cents` ≥ 0, and reviews with a rating of 1–5 and text that is not blank. |
 | `sql/02_unique_events.sql` | `unique_events` | Keeps the first valid copy of each `event_id` to reach Flink. |
 | `sql/03_metrics_1m.sql` | `metrics_1m` | Calculates six metrics per product and minute, when the minute closes. |
+| `sql/04_metrics_5m.sql` | `metrics_5m` | Calculates the same six metrics per product and five minutes. |
 | `sql/11_insert_metrics_1m.sql` | – | Sends `metrics_1m` to the Kafka table `sink_metrics_1m`. |
+| `sql/12_insert_metrics_5m.sql` | – | Sends `metrics_5m` to `sink_metrics_5m`. |
+| `sql/13_insert_top2_1m.sql` | – | Ranks the two best sellers of each closed minute into `sink_top2_1m`. |
+| `sql/14_insert_alerts_1m.sql` | – | Sends each closed minute with three or more negative reviews to `sink_alerts_1m`. |
 
-`valid_events` reads from the source table `shopil_events`. Every window reads from `unique_events`.
+`valid_events` reads from the source table `shopil_events`. Both windows read from `unique_events`. The ranking and the alerts read from `metrics_1m`.
 
 ## Minute metrics
 
@@ -17,6 +21,15 @@ Kafka events are cleaned by two views, and then summed per minute:
 - Orders and reviews are counted in one pass, without a join. A join would repeat an order once for every review of the same product.
 - Without reviews, the average rating and the negative percentage are `NULL`. Zero would claim a very bad rating. Without orders, the count and the amount are 0.
 - Flink does not round the averages. Only the checks compare them to two decimal places.
+
+## Five-minute metrics
+
+An event that arrives after its minute has closed is missing from the minute rows, but still counts in the five minutes if they are open. In the assignment's data the late order `s017` makes the difference: the minutes add up to 42,000 agorot and the five minutes to 43,000. This is why the five minutes are calculated from the events and not from the minute rows.
+
+## Ranking and alerts
+
+- Only products with an order are ranked, by amount. On a tie the lower product ID comes first. With one seller there is one row.
+- An alert needs three reviews rated 1 or 2 in the same closed minute. Five-minute results never raise one.
 
 ## Limits of the deduplication
 
