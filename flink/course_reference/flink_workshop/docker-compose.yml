@@ -1,0 +1,88 @@
+name: flink-lesson
+
+x-flink-common: &flink-common
+  image: flink-lesson-runtime:2.3.0-kafka5.1.0
+  build:
+    context: .
+    dockerfile: Dockerfile.flink
+  environment:
+    FLINK_PROPERTIES: |
+      jobmanager.rpc.address: jobmanager
+      jobmanager.bind-host: 0.0.0.0
+      rest.address: jobmanager
+      rest.bind-address: 0.0.0.0
+      rest.port: 8081
+      taskmanager.bind-host: 0.0.0.0
+      taskmanager.host: taskmanager
+      taskmanager.numberOfTaskSlots: 2
+      parallelism.default: 1
+      jobmanager.memory.process.size: 1024m
+      taskmanager.memory.process.size: 1536m
+
+services:
+  kafka:
+    image: apache/kafka:4.1.2@sha256:5cc2a2fd93fa2687b44015eee04fb2c3edd9e526bd64bf8bec5ff1e268772e0e
+    hostname: kafka
+    ports:
+      - "127.0.0.1:29094:29094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: CONTROLLER://:29093,PLAINTEXT://:19092,HOST://:29094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:19092,HOST://127.0.0.1:29094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:19092 --list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+
+  jobmanager:
+    <<: *flink-common
+    command: jobmanager
+    ports:
+      - "127.0.0.1:18081:8081"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  taskmanager:
+    <<: *flink-common
+    command: taskmanager
+    depends_on:
+      - jobmanager
+
+  sql-gateway:
+    <<: *flink-common
+    command:
+      - /opt/flink/bin/sql-gateway.sh
+      - start-foreground
+      - -Dsql-gateway.endpoint.rest.address=0.0.0.0
+      - -Dsql-gateway.endpoint.rest.port=8083
+      - -Djobmanager.rpc.address=jobmanager
+      - -Drest.address=jobmanager
+      - -Drest.port=8081
+      - -Dexecution.target=remote
+    ports:
+      - "127.0.0.1:18083:8083"
+    depends_on:
+      - jobmanager
+      - taskmanager
+
+volumes:
+  kafka-data:

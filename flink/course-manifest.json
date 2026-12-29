@@ -1,0 +1,28 @@
+{
+  "revision": "c6b1938dae083f681bcbfffa0ac0b866d4958045",
+  "sha256": {
+    ".gitignore": "ad9bf0db81452a49ee9e5d176c34d464d49149e12ed20832705af716ff3df6bb",
+    ".python-version": "40411dc2c2726b4c7024d38318dd8df45c528b49491efb45939dd4a829847d94",
+    "01_Flink_Docker_HE.ipynb": "5410936d0ef64eae654392df5b2ddd4980629bc192a32a132a3ba449de200dfe",
+    "02_Flink_Confluent_Cloud_HE.ipynb": "b19034bef7b405ab1c20f5079978728d8fd865f2d28c83f6e43037f1696d9cd5",
+    "CLOUD_VALIDATION_HE.md": "3bdaeac55e589b55a440a81706421e7937c6e8c09e784567992aa4b3b3b97ec9",
+    "DOCKER_VALIDATION_HE.md": "c9bcd3bce6caff5715f7124d73b20259f774b337eb1f3610a7e26c9485c89efa",
+    "Dockerfile.flink": "5f1bc8087d47d06486d6de4fb5ac53a2e6fcabd17fe62ae8645c8f708a4a5507",
+    "Dockerfile.flink.dockerignore": "18a5d630649e10e68f0a2fa0db5822491dbbdcf2cc55213fc40ce77cf00830d1",
+    "README.md": "6f3c1b5771b4f09521554e59747a33014742bfcd48e5ea60535236b6202dbd1d",
+    "SETUP_UV.cmd": "88afbff191e8a2073d920f788df26491c0ed7ce3a7f56a8ab7ffa61e80580f7d",
+    "SOURCES_HE.md": "00a2dbacb7c28c86f7ac78afca159085a5769273acd5de5a0fa0b5df7847421b",
+    "cloud.env.example": "39c22c026122cd1fccf081751ffb887f0f23b5e6212fe6f94b45948f0279a5d2",
+    "cloud_flink.py": "084b45e95394f14b6bfd18cfdd407212cdef77e7cc7fe162954d92823aa8a1ff",
+    "docker-compose.yml": "0277217512dcad702a5173c56a897bc409db4e0548e4beb2a485925fddf8be81",
+    "docker_flink.py": "f6ee34eeb7cc1cef837bec8ab6d93074847f89cfeb6710add30783918382f6e0",
+    "input/data_contract.json": "cc8659df32c6cdee15b91c7ef85df09f02824c32543b1e197eb3545df24ca4db",
+    "input/events.csv": "8d1ae6011a294a0bbf529ab88717244c15bf387cc5448e4440259569fc8bc62c",
+    "input/expected_windows.json": "9b42f00950e6930950e3f18e1e868ff9069c902961245a16677d21e528f216ee",
+    "lab_ui.py": "e18f2cd0464458043431c5ebdef114af7a3a98c2c798df449fb480eb40b06df4",
+    "pyproject.toml": "084186fd44e4c94a716c99fdfe29d5c3ec70806112b46533ab88bbfca76d9b26",
+    "slides/Apache_Flink_Lecture_HE.pdf": "8dc822fba9d9530452d0b04df64d4bb152195399c91f11ff95a6451ca0f6811e",
+    "slides/Apache_Flink_Lecture_HE.pptx": "93ced487fdb6c4bc1ab4c8b40dc18b8fad17c692443e3ccd2444429170ba0080",
+    "uv.lock": "2696f5f9d3f824244f29b999d9951335ac392a65bb638d28ca88df9e3bf04c34"
+  }
+}
