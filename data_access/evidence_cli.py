@@ -11,6 +11,7 @@ import sys
 from confluent_kafka import Consumer, KafkaException, TopicPartition
 
 from .capture import capture
+from .late_events import save_late_events
 from .result_rows import RESULT_TYPES
 from .results import initialize_cursors, open_results, read_next_offset, store_message
 
@@ -76,13 +77,19 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     command = commands.add_parser("consume", help="Store results until stopped with Ctrl+C")
     command.add_argument("--manifest", type=Path, required=True)
+    command = commands.add_parser("late-events", help="Save the source events of phase LATE and print the path")
+    command.add_argument("--manifest", type=Path, required=True)
     command = commands.add_parser("capture", help="Freeze the evidence for one question and print its path")
     command.add_argument("--manifest", type=Path, required=True)
     command.add_argument("--warehouse", type=Path, required=True)
     command.add_argument("--request", type=Path, required=True)
     args = parser.parse_args()
-    if args.command == "capture":
-        path = capture(args.manifest, read_manifest(args.manifest), args.warehouse, args.request)
+    if args.command != "consume":
+        manifest = read_manifest(args.manifest)
+        if args.command == "capture":
+            path = capture(args.manifest, manifest, args.warehouse, args.request)
+        else:
+            path = save_late_events(args.manifest, manifest)
         print("sha256", sha256(path.read_bytes()).hexdigest(), file=sys.stderr)
         sys.stdout.reconfigure(encoding="utf-8")  # The path may contain Hebrew; the manager page reads UTF-8.
         print(path)

@@ -133,3 +133,30 @@ prints that absolute path. The SHA-256 of the file goes to stderr.
   attached once `results/B.json` exists.
 
 The command does not check whether the consumer is behind Kafka. Check that first.
+
+## Save the late events
+
+```text
+uv run --project data_access --locked python -m data_access.evidence_cli late-events --manifest M
+```
+
+Run it after phase LATE. It reads the source topic from the next offset of phase B up to
+that of phase LATE, saves those events once as `late-events.json` beside the manifest and
+prints the path. Each record keeps the seven source fields, its topic, partition, offset
+and `sent_at`. An event sent before phase B was observed raises an error, because it would
+not prove that the window had already closed. The command uses its own consumer group.
+
+## Compare a run with the reference
+
+```text
+uv run --project data_access --locked python -m data_access.compare_phases RUN_DIRECTORY --reference REFERENCE_JSON --output NEW_FILE
+```
+
+The command compares the rows of A, B, LATE and C by key and field. It lists missing,
+unexpected, changed and conflicting results, and exits with an error if there are any.
+Averages and percentages are compared to two decimal places, everything else exactly. The
+`sink_next_offsets` in each phase file tell which rows existed at that phase. Add
+`--wait SECONDS` when the consumer may still be reading.
+
+This is for checking a finished run. The code that serves the agents must never read the
+reference file, and a test enforces that.
