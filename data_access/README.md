@@ -113,3 +113,23 @@ results. It never reads the reference checks file.
   every phase C result, the phase B receipt and all late source events are present. It
   learns what to wait for from the published `results/<phase>.json` files. Evidence from
   another run raises `ValueError`.
+
+## Freeze the evidence for one question
+
+```text
+uv run --project data_access --locked python -m data_access.evidence_cli capture --manifest M --warehouse W --request Q
+```
+
+`Q` is a JSON file with `request_id`, `question`, `start` and `end`. The command saves
+everything the agents may read as `snapshots/<request_id>.json` beside the manifest and
+prints that absolute path. The SHA-256 of the file goes to stderr.
+
+- Results and Kafka positions come from one SQLite read transaction. A result saved
+  meanwhile appears only in the next snapshot. SQLite runs in WAL mode so that the
+  consumer can keep saving, so do not copy `results.sqlite3` alone while it runs.
+- A snapshot appears complete or not at all, and is never replaced. Repeating a request
+  fails. The same question with a new `request_id` gets a new snapshot.
+- `reconciliation` stays `null` until the gap report is added. The phase B receipt is
+  attached once `results/B.json` exists.
+
+The command does not check whether the consumer is behind Kafka. Check that first.

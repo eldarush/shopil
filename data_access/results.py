@@ -45,6 +45,7 @@ class ResultConflict(ValueError):
 
 def open_results(path: Path) -> sqlite3.Connection:
     db = sqlite3.connect(path)
+    db.execute("PRAGMA journal_mode = WAL")  # A capture can read while the consumer keeps saving.
     db.executescript(SCHEMA)
     return db
 
