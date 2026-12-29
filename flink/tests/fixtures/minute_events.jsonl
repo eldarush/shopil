@@ -1,0 +1,9 @@
+{"event_id": "start", "kind": "order", "event_time": "2026-01-15 10:00:00.000", "product_id": 1, "amount_cents": 100, "rating": null, "text": null}
+{"event_id": "start", "kind": "order", "event_time": "2026-01-15 10:00:00.000", "product_id": 1, "amount_cents": 100, "rating": null, "text": null}
+{"event_id": "review-2", "kind": "review", "event_time": "2026-01-15 10:00:10.000", "product_id": 1, "amount_cents": 999, "rating": 2, "text": "bad"}
+{"event_id": "review-3a", "kind": "review", "event_time": "2026-01-15 10:00:11.000", "product_id": 1, "amount_cents": null, "rating": 3, "text": "ok"}
+{"event_id": "review-3b", "kind": "review", "event_time": "2026-01-15 10:00:12.000", "product_id": 1, "amount_cents": null, "rating": 3, "text": "ok"}
+{"event_id": "free", "kind": "order", "event_time": "2026-01-15 10:00:13.000", "product_id": 2, "amount_cents": 0, "rating": 1, "text": null}
+{"event_id": "review-only", "kind": "review", "event_time": "2026-01-15 10:00:14.000", "product_id": 3, "amount_cents": null, "rating": 5, "text": "good"}
+{"event_id": "last-moment", "kind": "order", "event_time": "2026-01-15 10:00:59.999", "product_id": 1, "amount_cents": 10, "rating": null, "text": null}
+{"event_id": "next-minute", "kind": "order", "event_time": "2026-01-15 10:01:00.000", "product_id": 1, "amount_cents": 1, "rating": null, "text": null}

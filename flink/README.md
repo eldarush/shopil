@@ -1,13 +1,22 @@
 # ShopIL Flink SQL
 
-Kafka events pass through two views before any window is calculated:
+Kafka events are cleaned by two views, and then summed per minute:
 
 | File | View | What it does |
 | --- | --- | --- |
 | `sql/01_valid_events.sql` | `valid_events` | Keeps orders with `amount_cents` ≥ 0, and reviews with a rating of 1–5 and text that is not blank. |
 | `sql/02_unique_events.sql` | `unique_events` | Keeps the first valid copy of each `event_id` to reach Flink. |
+| `sql/03_metrics_1m.sql` | `metrics_1m` | Calculates six metrics per product and minute, when the minute closes. |
+| `sql/11_insert_metrics_1m.sql` | – | Sends `metrics_1m` to the Kafka table `sink_metrics_1m`. |
 
-Both read from the source table `shopil_events`. The windows read from `unique_events`.
+`valid_events` reads from the source table `shopil_events`. Every window reads from `unique_events`.
+
+## Minute metrics
+
+- A minute includes its start and excludes its end: an event at 10:01:00.000 belongs to the second minute.
+- Orders and reviews are counted in one pass, without a join. A join would repeat an order once for every review of the same product.
+- Without reviews, the average rating and the negative percentage are `NULL`. Zero would claim a very bad rating. Without orders, the count and the amount are 0.
+- Flink does not round the averages. Only the checks compare them to two decimal places.
 
 ## Limits of the deduplication
 

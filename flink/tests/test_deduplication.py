@@ -1,5 +1,7 @@
 from conftest import query
 
+EVENTS = "counterexamples.jsonl"
+
 
 def test_only_events_that_pass_the_business_rules_are_valid(flink):
     rows = query(flink, "SELECT event_id FROM valid_events")
