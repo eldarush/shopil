@@ -2,16 +2,14 @@
 
 import hashlib
 import json
-import sys
 from collections import Counter
 from pathlib import Path
 
+import docker_flink
 import pytest
 
 FLINK = Path(__file__).parents[1]
 WORKSHOP = FLINK / "course_reference" / "flink_workshop"
-sys.path.insert(0, str(WORKSHOP))
-import docker_flink  # noqa: E402
 
 
 @pytest.fixture

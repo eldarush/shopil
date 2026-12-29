@@ -1,0 +1,78 @@
+"""Run SQL on the workshop's real Flink. These tests are skipped when it is not running."""
+
+import time
+from pathlib import Path
+
+import docker_flink
+import pytest
+import requests
+from confluent_kafka import Producer
+
+SQL = Path(__file__).parents[1] / "sql"
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def open_lab(directory):
+    """Create a run whose files stay outside the pinned workshop folder."""
+    (directory / "input").mkdir()
+    (directory / "input" / "events.csv").touch()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(docker_flink, "ROOT", directory)
+        lab = docker_flink.DockerLab.open()
+    lab.ready()
+    for _ in range(20):
+        try:
+            lab.create_topics()
+            return lab
+        except KeyError:  # A new topic can be missing from the broker's list for a moment.
+            time.sleep(0.5)
+    raise TimeoutError("Kafka does not list the new topics")
+
+
+def send(lab, values):
+    producer = Producer({"bootstrap.servers": lab.bootstrap, "acks": "all", "enable.idempotence": True})
+    for value in values:
+        producer.produce(lab.state["source_topic"], value=value, partition=0)
+    assert producer.flush(30) == 0
+
+
+def query(lab, sql, timeout=60):
+    """Return every row of one statement. `op` says whether Flink added, changed or removed it."""
+    base = f"/sessions/{lab.connect()}"
+    operation = lab._request("POST", base + "/statements", json={"statement": sql})["operationHandle"]
+    page = f"{base}/operations/{operation}/result/0?rowFormat=JSON"
+    rows = []
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        data = lab._request("GET", page)
+        if data["resultType"] == "NOT_READY":
+            time.sleep(0.2)
+            continue
+        names = [column["name"] for column in data["results"]["columns"]]
+        rows += [{"op": row["kind"], **dict(zip(names, row["fields"]))} for row in data["results"]["data"]]
+        if data["resultType"] == "EOS":
+            return rows
+        page = lab.gateway.removesuffix("/v1") + data["nextResultUri"]
+    raise TimeoutError(sql)
+
+
+def create_events(lab):
+    source = (FIXTURES / "shopil_events.sql").read_text(encoding="utf-8")
+    query(lab, source.format(topic=lab.state["source_topic"], bootstrap=lab.internal_bootstrap))
+    for name in ("01_valid_events.sql", "02_unique_events.sql"):
+        query(lab, (SQL / name).read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="session")
+def flink(tmp_path_factory):
+    try:
+        requests.get("http://127.0.0.1:18083/v1/info", timeout=2)
+    except requests.ConnectionError:
+        pytest.skip("Flink is not running. See flink/README.md")
+    lab = open_lab(tmp_path_factory.mktemp("flink"))
+    try:
+        send(lab, (FIXTURES / "counterexamples.jsonl").read_bytes().splitlines())
+        create_events(lab)
+        yield lab
+    finally:
+        lab.cleanup()
