@@ -56,22 +56,39 @@ def query(lab, sql, timeout=60):
     raise TimeoutError(sql)
 
 
-def create_events(lab):
-    source = (FIXTURES / "shopil_events.sql").read_text(encoding="utf-8")
-    query(lab, source.format(topic=lab.state["source_topic"], bootstrap=lab.internal_bootstrap))
-    for name in ("01_valid_events.sql", "02_unique_events.sql"):
+def create_table(lab, name, topic):
+    ddl = (FIXTURES / name).read_text(encoding="utf-8")
+    query(lab, ddl.format(topic=lab.state[topic], bootstrap=lab.internal_bootstrap))
+
+
+def run_files(lab, *names):
+    for name in names:
         query(lab, (SQL / name).read_text(encoding="utf-8"))
 
 
-@pytest.fixture(scope="session")
-def flink(tmp_path_factory):
+def create_events(lab):
+    create_table(lab, "shopil_events.sql", "source_topic")
+    run_files(lab, "01_valid_events.sql", "02_unique_events.sql")
+
+
+def read_sink(lab, count, timeout=40):
+    """Wait for this many results in Kafka, then return everything that is there."""
+    deadline = time.monotonic() + timeout
+    while len(rows := lab._snapshot(lab.state["sink_topic"])) < count and time.monotonic() < deadline:
+        time.sleep(0.5)
+    return rows
+
+
+@pytest.fixture(scope="module")
+def flink(request, tmp_path_factory):
+    """A run that holds the events in the test module's EVENTS file."""
     try:
         requests.get("http://127.0.0.1:18083/v1/info", timeout=2)
     except requests.ConnectionError:
         pytest.skip("Flink is not running. See flink/README.md")
     lab = open_lab(tmp_path_factory.mktemp("flink"))
     try:
-        send(lab, (FIXTURES / "counterexamples.jsonl").read_bytes().splitlines())
+        send(lab, (FIXTURES / request.module.EVENTS).read_bytes().splitlines())
         create_events(lab)
         yield lab
     finally:
