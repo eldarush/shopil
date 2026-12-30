@@ -10,8 +10,8 @@ METRICS = [
 
 @pytest.fixture(scope="module")
 def results(flink):
-    create_sink(flink, "sink_top2_1m", ", `rank` BIGINT")
-    create_sink(flink, "sink_alerts_1m", ", alert_type STRING, negative_review_threshold INT")
+    create_sink(flink, "top2_1m")
+    create_sink(flink, "alerts_1m")
     run_files(flink, "03_metrics_1m.sql", "13_insert_top2_1m.sql", "14_insert_alerts_1m.sql")
     return read_sink(flink, 5)
 

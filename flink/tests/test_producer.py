@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from shopil_flink import producer
+from shopil_flink import job, producer
 
 PHASES = {"A": 15, "B": 1, "LATE": 2, "C": 7}
 
@@ -72,7 +72,7 @@ def test_an_unconfirmed_message_stops_the_run(monkeypatch):
 
 def test_kafka_holds_every_row_of_the_csv(lab):
     start = datetime.now(UTC)
-    receipts = {phase: producer.send_phase(lab.bootstrap, lab.state["source_topic"], phase) for phase in PHASES}
+    receipts = {phase: producer.send_phase(job.KAFKA, lab.source_topic, phase) for phase in PHASES}
     assert {phase: len(sent) for phase, sent in receipts.items()} == PHASES
     everything = [receipt for sent in receipts.values() for receipt in sent]
     assert [(receipt["partition"], receipt["offset"]) for receipt in everything] == [(0, offset) for offset in range(25)]
@@ -81,7 +81,7 @@ def test_kafka_holds_every_row_of_the_csv(lab):
 
     with producer.EVENTS.open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    stored = lab._snapshot(lab.state["source_topic"])
+    stored = [message["value"] for message in job.read_topic(lab.source_topic)]
     assert len(stored) == 25
     for row, message in zip(rows, stored):
         as_csv = {name: "" if value is None else str(value) for name, value in message.items()}
