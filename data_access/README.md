@@ -129,10 +129,28 @@ prints that absolute path. The SHA-256 of the file goes to stderr.
   consumer can keep saving, so do not copy `results.sqlite3` alone while it runs.
 - A snapshot appears complete or not at all, and is never replaced. Repeating a request
   fails. The same question with a new `request_id` gets a new snapshot.
-- `reconciliation` stays `null` until the gap report is added. The phase B receipt is
-  attached once `results/B.json` exists.
+- The phase B receipt is attached once `results/B.json` exists, and the late events once
+  `late-events.json` exists. Save them before the capture that should explain the gap.
 
 The command does not check whether the consumer is behind Kafka. Check that first.
+
+### The gap report
+
+`reconciliation` explains why the one-minute total and the five-minute total of the same
+period differ. An event that arrives after its minute closed still counts in the five
+minutes, if they are open. For the assignment's data the totals are 42,000 and 43,000
+agorot, and the late order `s017` is the whole gap of 1,000.
+
+`data_access.reconciliation` sums the two families separately in SQL, in the same
+transaction as the rows. Ranks and alerts are not summed. The report holds the SQL with its
+parameters, and the IDs of every metric row, the phase B receipt and the late events.
+
+| Situation | What happens |
+| --- | --- |
+| Before phase C, or a result, the receipt or a late event is missing | `reconciliation` is `null` |
+| The final five-minute windows do not cover exactly the period of the question | `reconciliation` is `null` |
+| The late orders do not add up to the gap | the capture fails |
+| A result that phase C did not report, another run, or a receipt from after the late events | the capture fails |
 
 ## Save the late events
 

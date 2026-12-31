@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from .availability import (build_availability, build_closing_receipt, build_history_records,
                            read_final_rows)
 from .history import read_history_manifest, read_product_history
+from .reconciliation import TOTALS, bindings, build_report
 from .result_rows import utc_milliseconds
 
 STREAM_PRODUCTS = [5, 6, 7, 8]
@@ -31,19 +32,20 @@ def read_request(path: Path) -> dict:
     return request
 
 
-def read_stream(database: Path, manifest: dict, start: str, end: str) -> tuple[list[dict], list[dict]]:
-    """Return the final rows and the Kafka positions as they were at one single moment."""
+def read_stream(database: Path, manifest: dict, start: str, end: str) -> tuple[list[dict], tuple | None, list[dict]]:
+    """Return the final rows, their totals and the Kafka positions as they were at one single moment."""
     run_id = manifest["run_id"]
     with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        db.execute("BEGIN")  # Both reads below see the same state, even if the consumer saves between them.
+        db.execute("BEGIN")  # All reads below see the same state, even if the consumer saves between them.
         rows = read_final_rows(db, run_id, start, end)
+        totals = db.execute(TOTALS, bindings(run_id, start, end)).fetchone()
         offsets = [
             {"run_id": run_id, "topic": topic, "partition": partition, "next_offset": next_offset}
             for topic, partition, next_offset in db.execute(
                 "SELECT topic, partition, next_offset FROM cursors WHERE run_id = ? ORDER BY topic", [run_id])]
     if {offset["topic"] for offset in offsets} != set(manifest["topics"].values()):
         raise ValueError(f"Run {run_id} has no saved position for every result topic")
-    return rows, offsets
+    return rows, totals, offsets
 
 
 def publish(path: Path, content: bytes) -> None:
@@ -61,10 +63,15 @@ def capture(manifest_path: Path, manifest: dict, warehouse: Path, request_path: 
     if not SAFE_ID.fullmatch(run_id):
         raise ValueError("Unsafe run_id")
     period = {"start": request["start"], "end": request["end"]}
-    rows, offsets = read_stream(root / "results.sqlite3", manifest, **period)
+    rows, totals, offsets = read_stream(root / "results.sqlite3", manifest, **period)
     captured_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
     history = read_history_manifest(warehouse)
-    phase_b = root / "results" / "B.json"
+    # Only what was already published counts: phase files, and the late events once they were saved.
+    phases = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in (root / "results").glob("*.json")}
+    late_events = root / "late-events.json"
+    source_evidence = [
+        *([build_closing_receipt(run_id, phases["B"])] if "B" in phases else []),
+        *(json.loads(late_events.read_text(encoding="utf-8")) if late_events.exists() else [])]
     snapshot = {
         # One request has one snapshot, so the request ID names it and a repeat cannot create another.
         "schema_version": 1, "run_id": run_id, "snapshot_id": request["request_id"], **request,
@@ -73,9 +80,9 @@ def capture(manifest_path: Path, manifest: dict, warehouse: Path, request_path: 
         "products": build_history_records(read_product_history(warehouse, STREAM_PRODUCTS), history),
         "availability": build_availability(rows, run_id=run_id, topics=manifest["topics"],
                                            product_ids=STREAM_PRODUCTS, observed_at=captured_at, **period),
-        "reconciliation": None,  # SHOPIL-66 calculates the gap between the windows.
-        "source_evidence": [build_closing_receipt(run_id, json.loads(phase_b.read_text(encoding="utf-8")))]
-                           if phase_b.exists() else [],
+        "reconciliation": build_report(rows, totals, run_id=run_id, phases=phases,
+                                       source_evidence=source_evidence, **period),
+        "source_evidence": source_evidence,
     }
     path = root / "snapshots" / f"{snapshot['snapshot_id']}.json"
     publish(path, json.dumps(snapshot, ensure_ascii=False, indent=2).encode("utf-8"))
