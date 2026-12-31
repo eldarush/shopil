@@ -40,7 +40,6 @@ def test_two_runs_do_not_touch_each_other(new_run):
     assert all(f"sink_{result}" in steps for result in contract.RESULTS)
 
     sent = [len(send_phase(job.KAFKA, manifest["source_topic"], phase)) for phase in ("A", "B")]
-    assert job.wait_until_read(manifest, 16) == 16
     done = job.cleanup(first / "manifest.json")
     assert done["stopped_jobs"] == [ids[0]] and topics_of(first) == set()
     saved = json.loads((first / "flink" / "topics.json").read_text(encoding="utf-8"))

@@ -1,0 +1,8 @@
+# Added on top of the course's docker-compose.yml, only to make the tests faster. The course's file stays unchanged.
+services:
+  jobmanager:
+    # Refresh the metrics every second instead of every ten, because every phase waits for them.
+    command: jobmanager -D metrics.fetcher.update-interval=1000
+  taskmanager:
+    # Room for four jobs instead of two, so that test files can run side by side.
+    command: taskmanager -D taskmanager.numberOfTaskSlots=4

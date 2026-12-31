@@ -151,28 +151,6 @@ def wait_until_running(job_id):
     raise TimeoutError(f"Job {job_id} is not running yet. See {FLINK}")
 
 
-def wait_until_read(manifest, count):
-    """Wait until Flink itself has read the first `count` events and saved that, and return its position.
-
-    Flink reports its position after a finished checkpoint. Kafka's own end of the topic would prove nothing.
-    """
-    position, problem = TopicPartition(manifest["source_topic"], 0), None
-    consumer = Consumer({"bootstrap.servers": KAFKA, "group.id": f"shopil_{manifest['run_id']}", "enable.auto.commit": False})
-    try:
-        deadline = time.monotonic() + 60
-        while time.monotonic() < deadline:
-            try:
-                [position] = consumer.committed([position], timeout=5)
-                if position.offset >= count:
-                    return position.offset
-            except KafkaException as error:  # A new broker may still be choosing who answers this.
-                problem = error
-            time.sleep(0.5)
-        raise TimeoutError(f"Flink has not read {count} events. Last position: {position.offset}. {problem or ''}")
-    finally:
-        consumer.close()
-
-
 def stop(job_id):
     deadline = time.monotonic() + 60
     while (state := flink(f"/jobs/{job_id}")["state"]) not in ("FAILED", "CANCELED", "FINISHED"):

@@ -7,12 +7,13 @@ With Docker running, from the repository root:
 ```powershell
 docker compose --project-name flink-lesson --file flink/course_reference/flink_workshop/docker-compose.yml up --detach --wait
 uv run --directory flink --locked python -m shopil_flink start --manifest C:\full\path\to\repo\Output\run-1\manifest.json
+uv run --directory flink --locked python -m shopil_flink phase --phase A --manifest C:\full\path\to\repo\Output\run-1\manifest.json
 uv run --directory flink --locked python -m shopil_flink cleanup --manifest C:\full\path\to\repo\Output\run-1\manifest.json
 ```
 
 After Docker is up, Flink needs about ten more seconds. Until then `start` says that it is still starting, and creates nothing.
 
-The path must be absolute. The folder's name is the run ID, and every run needs a new folder.
+Run `phase` four times, in the order A, B, LATE, C. The path must be absolute. The folder's name is the run ID, and every run needs a new folder.
 
 `start` works in this order, and sends no events:
 
@@ -24,7 +25,31 @@ The path must be absolute. The folder's name is the run ID, and every run needs 
 
 `cleanup` saves the run's messages to `flink/topics.json`, stops its job, and deletes only the topics that `start` created. It also works after a failed start, and a second time changes nothing.
 
-The run's `flink/` folder keeps the full SQL (`job.sql`), the plan (`plan.txt`), the job graph (`job.json`) and the cleanup record. Docker has room for two jobs at a time. The `phase` command is not here yet (SHOPIL-61).
+The run's `flink/` folder keeps the full SQL (`job.sql`), the plan (`plan.txt`), the job graph (`job.json`) and the cleanup record. Docker has room for two jobs at a time.
+
+## Phases
+
+The late events change no result. From the results alone, "Flink read them and left the closed minute as it was" looks the same as "Flink did not read them yet". So `phase` asks Flink itself:
+
+1. Refuse if an earlier phase is missing, or if this one was already sent.
+2. Send the events, and read them back from Kafka.
+3. Wait until Flink reports that it read the last event, and that its clock (watermark) reached all four sinks.
+4. Wait for a checkpoint that started after that. It makes the sinks send everything they still hold.
+5. Check that the right number of results is closed, and that no closed result changed.
+6. Write `results/<phase>.json`. Without this file the next phase is refused.
+
+| Phase | Next offset | Clock | Closed results (minute / five minutes / top 2 / alerts) |
+| --- | --- | --- | --- |
+| A | 15 | 10:00:59 | 0 / 0 / 0 / 0 |
+| B | 16 | 10:01:01 | 4 / 0 / 2 / 1 |
+| LATE | 18 | 10:01:01 | 4 / 0 / 2 / 1 |
+| C | 25 | 10:05:01 | 9 / 4 / 5 / 1 |
+
+- `results/observations/<phase>.json` keeps the raw readings: Kafka's receipts, the events read back, Flink's own metrics, the checkpoints and every result. `calculated_target` is what we calculated from the CSV. `flink` is what Flink reported.
+- Flink reports the offset of the last event it read, so the next offset is one higher. The metric's name holds the run's topic, so another run cannot be mistaken for this one.
+- Flink refreshes its metrics every few seconds, so a phase takes about ten seconds.
+- If a phase fails after sending, `<phase>-failed.json` says why. Sending again would repeat events, so clean up and start a new run.
+- `phase` does not know the correct values. `data_access.compare_phases` checks those against the reference file.
 
 ## Notebook
 
@@ -37,7 +62,7 @@ The run's `flink/` folder keeps the full SQL (`job.sql`), the plan (`plan.txt`),
 - Everything is sent, also the repeated `s002`, the rating of 6 (`s011`) and the blank text (`s012`). Removing them is the job of the SQL below.
 - Rows go out in `send_order`, not by event time, because late events are part of the exercise.
 - Only the format changes: SQL timestamps, real numbers, and `null` for an empty cell. `phase` and `send_order` are not sent.
-- `send_phase` returns Kafka's receipt for every message. If one is missing it raises an error, and the run must start over: sending the phase again would repeat events. It does not check the order of the phases.
+- `send_phase` returns Kafka's receipt for every message. If one is missing it raises an error, and the run must start over: sending the phase again would repeat events. The `phase` command checks the order.
 - `input/shopil_reference_checks.json` holds the expected results. It is only for checks, never for the producer or the agents.
 
 ## SQL
@@ -80,12 +105,14 @@ An event that arrives after its minute has closed is missing from the minute row
 
 ## Tests
 
-The SQL tests need a running Flink. On your computer they are skipped without it. GitHub CI (`.github/workflows/flink.yml`) starts Kafka and Flink itself, and there a missing Flink is an error. `test_full_run.py` checks the whole path, from the 25 events to the rows in SQLite. It also needs the `data_access` project. From the repository root, with Docker running:
+The SQL tests need a running Flink. On your computer they are skipped without it. GitHub CI (`.github/workflows/flink.yml`) starts Kafka and Flink itself, and there a missing Flink is an error. `test_phases.py` needs no Flink: it uses a pretend one that can lag or give wrong results. `test_full_run.py` checks the whole path, from the 25 events to the rows in SQLite. It also needs the `data_access` project. From the repository root, with Docker running:
 
 ```powershell
-docker compose --project-name flink-lesson --file flink/course_reference/flink_workshop/docker-compose.yml up --detach
-uv run --directory flink --locked python -m pytest -q -rs
-docker compose --project-name flink-lesson --file flink/course_reference/flink_workshop/docker-compose.yml stop
+docker compose --project-name flink-lesson --file flink/course_reference/flink_workshop/docker-compose.yml --file flink/docker-compose.tests.yml up --detach --wait
+uv run --directory flink --locked python -m pytest -q -rs -n 3 --dist loadfile
+docker compose --project-name flink-lesson --file flink/course_reference/flink_workshop/docker-compose.yml --file flink/docker-compose.tests.yml stop
 ```
+
+`docker-compose.tests.yml` adds two settings to the course's Flink: room for four jobs, and metrics that refresh every second. `-n 3` runs three test files at a time, which takes about one minute instead of two. More than three can fill all four places. With the course's file alone, run the tests without `-n 3 --dist loadfile`.
 
 Each test run uses its own Kafka topics and deletes only those. [Workshop attribution](SOURCES.md).
