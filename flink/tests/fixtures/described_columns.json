@@ -1,0 +1,53 @@
+{
+ "metrics_1m": [
+  {"name": "window_start", "type": "TIMESTAMP(3)", "null": false},
+  {"name": "window_end", "type": "TIMESTAMP(3)", "null": false},
+  {"name": "window_size_seconds", "type": "INT", "null": false},
+  {"name": "product_id", "type": "BIGINT", "null": true},
+  {"name": "order_count", "type": "BIGINT", "null": false},
+  {"name": "order_amount_cents", "type": "BIGINT", "null": false},
+  {"name": "review_count", "type": "BIGINT", "null": false},
+  {"name": "negative_review_count", "type": "BIGINT", "null": false},
+  {"name": "avg_rating", "type": "DECIMAL(38, 6)", "null": true},
+  {"name": "negative_review_pct", "type": "DECIMAL(38, 15)", "null": true}
+ ],
+ "metrics_5m": [
+  {"name": "window_start", "type": "TIMESTAMP(3)", "null": false},
+  {"name": "window_end", "type": "TIMESTAMP(3)", "null": false},
+  {"name": "window_size_seconds", "type": "INT", "null": false},
+  {"name": "product_id", "type": "BIGINT", "null": true},
+  {"name": "order_count", "type": "BIGINT", "null": false},
+  {"name": "order_amount_cents", "type": "BIGINT", "null": false},
+  {"name": "review_count", "type": "BIGINT", "null": false},
+  {"name": "negative_review_count", "type": "BIGINT", "null": false},
+  {"name": "avg_rating", "type": "DECIMAL(38, 6)", "null": true},
+  {"name": "negative_review_pct", "type": "DECIMAL(38, 15)", "null": true}
+ ],
+ "top2_1m": [
+  {"name": "window_start", "type": "TIMESTAMP(3)", "null": false},
+  {"name": "window_end", "type": "TIMESTAMP(3)", "null": false},
+  {"name": "window_size_seconds", "type": "INT", "null": false},
+  {"name": "product_id", "type": "BIGINT", "null": true},
+  {"name": "order_count", "type": "BIGINT", "null": false},
+  {"name": "order_amount_cents", "type": "BIGINT", "null": false},
+  {"name": "review_count", "type": "BIGINT", "null": false},
+  {"name": "negative_review_count", "type": "BIGINT", "null": false},
+  {"name": "avg_rating", "type": "DECIMAL(38, 6)", "null": true},
+  {"name": "negative_review_pct", "type": "DECIMAL(38, 15)", "null": true},
+  {"name": "rank", "type": "BIGINT", "null": false}
+ ],
+ "alerts_1m": [
+  {"name": "window_start", "type": "TIMESTAMP(3)", "null": false},
+  {"name": "window_end", "type": "TIMESTAMP(3)", "null": false},
+  {"name": "window_size_seconds", "type": "INT", "null": false},
+  {"name": "product_id", "type": "BIGINT", "null": true},
+  {"name": "order_count", "type": "BIGINT", "null": false},
+  {"name": "order_amount_cents", "type": "BIGINT", "null": false},
+  {"name": "review_count", "type": "BIGINT", "null": false},
+  {"name": "negative_review_count", "type": "BIGINT", "null": false},
+  {"name": "avg_rating", "type": "DECIMAL(38, 6)", "null": true},
+  {"name": "negative_review_pct", "type": "DECIMAL(38, 15)", "null": true},
+  {"name": "alert_type", "type": "CHAR(16)", "null": false},
+  {"name": "negative_review_threshold", "type": "INT", "null": false}
+ ]
+}

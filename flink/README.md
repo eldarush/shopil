@@ -1,5 +1,35 @@
 # ShopIL Flink SQL
 
+## Running a job
+
+With Docker running, from the repository root:
+
+```powershell
+docker compose --project-name flink-lesson --file flink/course_reference/flink_workshop/docker-compose.yml up --detach --wait
+uv run --directory flink --locked python -m shopil_flink start --manifest C:\full\path\to\repo\Output\run-1\manifest.json
+uv run --directory flink --locked python -m shopil_flink cleanup --manifest C:\full\path\to\repo\Output\run-1\manifest.json
+```
+
+After Docker is up, Flink needs about ten more seconds. Until then `start` says that it is still starting, and creates nothing.
+
+The path must be absolute. The folder's name is the run ID, and every run needs a new folder.
+
+`start` works in this order, and sends no events:
+
+1. Check that each query returns the right columns in the right order. `INSERT` goes by position, so Flink itself accepts two swapped counters.
+2. Check the plan: every result must be final, never corrected later.
+3. Create one topic for the events and four for the results. If one already exists, stop.
+4. Start all four inserts as one job, and wait until it runs.
+5. Write `manifest.json`. If it exists, the run is ready.
+
+`cleanup` saves the run's messages to `flink/topics.json`, stops its job, and deletes only the topics that `start` created. It also works after a failed start, and a second time changes nothing.
+
+The run's `flink/` folder keeps the full SQL (`job.sql`), the plan (`plan.txt`), the job graph (`job.json`) and the cleanup record. Docker has room for two jobs at a time. The `phase` command is not here yet (SHOPIL-61).
+
+## Notebook
+
+`02_ShopIL_Flink_CrewAI_HE.ipynb` runs the same commands step by step, with explanations in Hebrew: the four phases, the results of each, and why the totals differ. Run `uv sync` in `flink/`, choose `flink/.venv` as the kernel, and work on a copy in `Output/`, because running a notebook changes it. Run the cells one by one. The commands for the snapshot, the agents and the screen are only shown.
+
 ## Sending the events
 
 `src/shopil_flink/producer.py` sends the 25 rows of `input/shopil_events.csv` to Kafka, in four phases: A (15), B (1), LATE (2) and C (7). The files in `input/` are the assignment's own, unchanged.
@@ -50,7 +80,7 @@ An event that arrives after its minute has closed is missing from the minute row
 
 ## Tests
 
-The SQL tests need a running Flink. Without it they are skipped, also in GitHub CI, so a green CI does not mean the SQL was tested. From the repository root, with Docker running:
+The SQL tests need a running Flink. On your computer they are skipped without it. GitHub CI (`.github/workflows/flink.yml`) starts Kafka and Flink itself, and there a missing Flink is an error. `test_full_run.py` checks the whole path, from the 25 events to the rows in SQLite. It also needs the `data_access` project. From the repository root, with Docker running:
 
 ```powershell
 docker compose --project-name flink-lesson --file flink/course_reference/flink_workshop/docker-compose.yml up --detach

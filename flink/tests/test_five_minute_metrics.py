@@ -1,13 +1,14 @@
 import pytest
-from conftest import SQL, create_sink, read_sink, run_files
+from conftest import create_sink, read_sink, run_files
+from shopil_flink.gateway_contract import SQL
 
 EVENTS = "five_minute_events.jsonl"
 
 
 @pytest.fixture(scope="module")
 def results(flink):
-    create_sink(flink, "sink_metrics_1m")
-    create_sink(flink, "sink_metrics_5m")
+    create_sink(flink, "metrics_1m")
+    create_sink(flink, "metrics_5m")
     run_files(flink, "03_metrics_1m.sql", "04_metrics_5m.sql", "11_insert_metrics_1m.sql", "12_insert_metrics_5m.sql")
     rows = read_sink(flink, 8)
     assert len(rows) == 8

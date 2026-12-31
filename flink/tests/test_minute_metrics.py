@@ -6,7 +6,7 @@ EVENTS = "minute_events.jsonl"
 
 @pytest.fixture(scope="module")
 def results(flink):
-    create_sink(flink, "sink_metrics_1m")
+    create_sink(flink, "metrics_1m")
     run_files(flink, "03_metrics_1m.sql", "11_insert_metrics_1m.sql")
     return read_sink(flink, 4)
 
