@@ -53,7 +53,7 @@ The late events change no result. From the results alone, "Flink read them and l
 
 ## Notebook
 
-`02_ShopIL_Flink_CrewAI_HE.ipynb` runs the same commands step by step, with explanations in Hebrew: the four phases, the results of each, and why the totals differ. Run `uv sync` in `flink/`, choose `flink/.venv` as the kernel, and work on a copy in `Output/`, because running a notebook changes it. Run the cells one by one. The commands for the snapshot, the agents and the screen are only shown.
+`02_ShopIL_Flink_CrewAI_HE.ipynb` runs the same commands step by step, with explanations in Hebrew: the four phases, the results of each, and why the totals differ. Run `uv sync` in `flink/`, choose `flink/.venv` as the kernel, and work on a copy in `Output/`, because running a notebook changes it. Run the cells one by one. The report that explains the gap needs the warehouse of assignment 1 in `runs/history/lab/`. Without it that cell only says so. The commands for the agents and the screen are only shown.
 
 ## Sending the events
 
